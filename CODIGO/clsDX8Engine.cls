@@ -149,6 +149,9 @@ Private Type Particle
     grh_resizex As Integer
     grh_resizey As Integer
     alpha As Byte
+    life_total As Long
+    fade_in As Byte
+    fade_out As Byte
 End Type
 
 'Modified by: Ryan Cain (Onezero)
@@ -1307,6 +1310,23 @@ Public Function Particle_Group_Create(ByVal map_x As Integer, ByVal map_y As Int
 
 End Function
 
+Public Sub Particle_Group_Set_Fade(ByVal particle_group_index As Long, ByVal fadeInPercent As Byte, ByVal fadeOutPercent As Byte)
+    On Error GoTo Particle_Group_Set_Fade_Err
+
+    Dim particleIndex As Long
+
+    If Not Particle_Group_Check(particle_group_index) Then Exit Sub
+
+    For particleIndex = 1 To particle_group_list(particle_group_index).particle_count
+        particle_group_list(particle_group_index).particle_stream(particleIndex).fade_in = fadeInPercent
+        particle_group_list(particle_group_index).particle_stream(particleIndex).fade_out = fadeOutPercent
+    Next particleIndex
+    Exit Sub
+
+Particle_Group_Set_Fade_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "clsDX8Engine.Particle_Group_Set_Fade")
+End Sub
+
 Public Function Particle_Group_Remove(ByVal particle_group_index As Long) As Boolean
 '*****************************************************************
 'Author: Aaron Perkins
@@ -1740,6 +1760,7 @@ Private Sub Particle_Render(ByRef temp_particle As Particle, ByVal screen_x As I
             temp_particle.alive_counter = RandomNumber(life1, life2)
             temp_particle.friction = fric
             temp_particle.alpha = PARTICLE_ALPHA_OPAQUE
+            temp_particle.life_total = temp_particle.alive_counter
         Else
             'Continue old particle
             'Do gravity
@@ -1779,22 +1800,35 @@ Private Sub Particle_Render(ByRef temp_particle As Particle, ByVal screen_x As I
     temp_particle.grh_resizex = grh_resizex
     temp_particle.grh_resizey = grh_resizey
 
-    'Sin alpha blend, la transparencia de la particula se aplica a sus colores (igual que el cliente)
-    If Not alpha_blend Then
-        Rgb_List(0) = ApplyColorAlpha(Rgb_List(0), temp_particle.alpha)
-        Rgb_List(1) = ApplyColorAlpha(Rgb_List(1), temp_particle.alpha)
-        Rgb_List(2) = ApplyColorAlpha(Rgb_List(2), temp_particle.alpha)
-        Rgb_List(3) = ApplyColorAlpha(Rgb_List(3), temp_particle.alpha)
-    End If
+    'Desvanecimiento: transparencia segun el porcentaje de vida transcurrido y restante
+    temp_particle.alpha = CalculateFadeAlpha(temp_particle.life_total, temp_particle.alive_counter, temp_particle.fade_in, temp_particle.fade_out)
+
+    'Copia local: la lista de colores la comparten todas las particulas del grupo
+    Dim drawColors(FIRST_COLOR_SET_INDEX To LAST_COLOR_SET_INDEX) As Long
+    Dim colorIndex As Long
+
+    For colorIndex = FIRST_COLOR_SET_INDEX To LAST_COLOR_SET_INDEX
+        If alpha_blend Then
+            'Con alpha blend el color se suma al fondo: se apaga bajando el brillo
+            If temp_particle.alpha < PARTICLE_ALPHA_OPAQUE Then
+                drawColors(colorIndex) = ScaleColorBrightness(Rgb_List(colorIndex), temp_particle.alpha)
+            Else
+                drawColors(colorIndex) = Rgb_List(colorIndex)
+            End If
+        Else
+            'Sin alpha blend se apaga con la transparencia (igual que el cliente)
+            drawColors(colorIndex) = ApplyColorAlpha(Rgb_List(colorIndex), temp_particle.alpha)
+        End If
+    Next colorIndex
     'Draw it
     If grh_resize = True Then
         If temp_particle.Grh.GrhIndex Then
-             Grh_Render_Advance temp_particle.Grh, temp_particle.x + screen_x, temp_particle.y + screen_y, grh_resizex, grh_resizey, Rgb_List(), True, True, alpha_blend
+            Grh_Render_Advance temp_particle.Grh, temp_particle.x + screen_x, temp_particle.y + screen_y, grh_resizex, grh_resizey, drawColors(), True, True, alpha_blend
             Exit Sub
         End If
     End If
     If temp_particle.Grh.GrhIndex Then
-        Grh_Render temp_particle.Grh, temp_particle.x + screen_x, temp_particle.y + screen_y, Rgb_List(), True, True, alpha_blend
+        Grh_Render temp_particle.Grh, temp_particle.x + screen_x, temp_particle.y + screen_y, drawColors(), True, True, alpha_blend
     End If
 End Sub
 Public Function Particle_Type_Get(ByVal particle_index As Long) As Long

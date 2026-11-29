@@ -373,7 +373,7 @@ Begin VB.Form frmMain
       Begin VB.Label Label7 
          AutoSize        =   -1  'True
          BackStyle       =   0  'Transparent
-         Caption         =   "Fricción:"
+         Caption         =   "FricciÃ³n:"
          Height          =   195
          Left            =   4320
          TabIndex        =   66
@@ -739,7 +739,7 @@ Begin VB.Form frmMain
          Width           =   810
       End
       Begin VB.Label lblGrafico 
-         Caption         =   "Grh Nº"
+         Caption         =   "Grh N:"
          Height          =   255
          Left            =   1320
          TabIndex        =   118
@@ -1206,7 +1206,7 @@ Begin VB.Form frmMain
          Width           =   645
       End
       Begin VB.Label Label29 
-         Caption         =   "Fade in time"
+         Caption         =   "ApariciÃ³n (%)"
          Height          =   180
          Left            =   60
          TabIndex        =   25
@@ -1214,7 +1214,7 @@ Begin VB.Form frmMain
          Width           =   1245
       End
       Begin VB.Label Label30 
-         Caption         =   "Fade out time"
+         Caption         =   "Desvanecimiento (%)"
          Height          =   300
          Left            =   60
          TabIndex        =   24
@@ -1222,7 +1222,7 @@ Begin VB.Form frmMain
          Width           =   1215
       End
       Begin VB.Label Label31 
-         Caption         =   "Note: The time a particle remains alive is set in the Duration Tab"
+         Caption         =   "Porcentaje de la vida de cada partÃ­cula. La suma no puede superar 100."
          Height          =   585
          Left            =   90
          TabIndex        =   23
@@ -1477,6 +1477,7 @@ Begin VB.Form frmMain
       _ExtentY        =   741
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1553,7 +1554,7 @@ Begin VB.Form frmMain
             ImageVarType    =   2
          EndProperty
          BeginProperty Tab6 {1EFB659A-857C-11D1-B16A-00C0F0283628} 
-            Caption         =   "Duración"
+            Caption         =   "DuraciÃ³n"
             ImageVarType    =   2
          EndProperty
          BeginProperty Tab7 {1EFB659A-857C-11D1-B16A-00C0F0283628} 
@@ -1787,6 +1788,7 @@ Private Sub Command5_Click()
 
     StreamData(newStreamNumber) = StreamData(sourceIndex)
     StreamData(newStreamNumber).Name = newName
+    StreamFade(newStreamNumber) = StreamFade(sourceIndex)
     TotalStreams = newStreamNumber
 
     Call lstStreamType.AddItem(newStreamNumber & " - " & newName)
@@ -1972,6 +1974,8 @@ move_x1.Text = StreamData(lstStreamType.ListIndex + 1).move_x1
 move_x2.Text = StreamData(lstStreamType.ListIndex + 1).move_x2
 move_y1.Text = StreamData(lstStreamType.ListIndex + 1).move_y1
 move_y2.Text = StreamData(lstStreamType.ListIndex + 1).move_y2
+txtfin.Text = StreamFade(lstStreamType.ListIndex + 1).fade_in
+txtfout.Text = StreamFade(lstStreamType.ListIndex + 1).fade_out
 
 If StreamData(lstStreamType.ListIndex + 1).grh_resize = True Then
    chkresize = vbChecked
@@ -2065,6 +2069,9 @@ Private Sub cmdNewStream_Click()
         Next colorSetIndex
     End With
 
+    StreamFade(newStreamNumber).fade_in = MIN_FADE_PERCENT
+    StreamFade(newStreamNumber).fade_out = MIN_FADE_PERCENT
+
     TotalStreams = newStreamNumber
     Call lstStreamType.AddItem(newStreamNumber & " - " & newName)
     lstStreamType.ListIndex = newStreamNumber - 1
@@ -2092,7 +2099,9 @@ Sub GuardarParticulasBinaria()
     Dim fileHandle  As Integer
     Dim streamFile  As String
     Dim tempFile    As String
-    Dim backupFile  As String
+    Dim backupFile     As String
+    Dim blockSignature As Long
+    Dim blockVersion   As Integer
 
     streamFile = DirInits & PARTICLES_FILE_NAME
     tempFile = streamFile & TEMP_FILE_EXTENSION
@@ -2106,6 +2115,16 @@ Sub GuardarParticulasBinaria()
     Put #fileHandle, , TotalStreams
     For streamIndex = 1 To TotalStreams
         Put #fileHandle, , StreamData(streamIndex)
+    Next streamIndex
+
+    'Bloque de desvanecimiento al final: los clientes viejos lo ignoran porque dejan de leer despues de las particulas
+    blockSignature = FADE_BLOCK_SIGNATURE
+    blockVersion = FADE_BLOCK_VERSION
+    Put #fileHandle, , blockSignature
+    Put #fileHandle, , blockVersion
+    Put #fileHandle, , TotalStreams
+    For streamIndex = 1 To TotalStreams
+        Put #fileHandle, , StreamFade(streamIndex)
     Next streamIndex
     Close #fileHandle
     fileHandle = 0
@@ -2872,7 +2891,7 @@ Private Sub Form_QueryUnload(Cancel As Integer, UnloadMode As Integer)
     Dim userAnswer As VbMsgBoxResult
 
     If DataChanged Then
-        userAnswer = MsgBox("Hay cambios sin guardar. ¿Guardar antes de salir?", vbYesNoCancel Or vbQuestion)
+        userAnswer = MsgBox("Hay cambios sin guardar. ï¿½Guardar antes de salir?", vbYesNoCancel Or vbQuestion)
 
         If userAnswer = vbCancel Then
             Cancel = 1
@@ -2989,4 +3008,55 @@ Private Sub MarkInputValidity(ByVal txtInput As TextBox, ByVal isValidInput As B
 
 MarkInputValidity_Err:
     Call ReportEditorError(Err.Number, Err.Description, "frmMain.MarkInputValidity")
+End Sub
+
+
+Private Sub ApplyFadeInputs()
+    On Error GoTo ApplyFadeInputs_Err
+
+    Dim isFadeInValid  As Boolean
+    Dim isFadeOutValid As Boolean
+    Dim isSumValid     As Boolean
+
+    isFadeInValid = IsValidWholeNumber(txtfin.Text, MIN_FADE_PERCENT, MAX_FADE_PERCENT)
+    isFadeOutValid = IsValidWholeNumber(txtfout.Text, MIN_FADE_PERCENT, MAX_FADE_PERCENT)
+
+    isSumValid = True
+    If isFadeInValid And isFadeOutValid Then
+        isSumValid = (CDbl(txtfin.Text) + CDbl(txtfout.Text) <= MAX_FADE_PERCENT)
+    End If
+
+    Call MarkInputValidity(txtfin, isFadeInValid And isSumValid)
+    Call MarkInputValidity(txtfout, isFadeOutValid And isSumValid)
+
+    If Not (isFadeInValid And isFadeOutValid And isSumValid) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    StreamFade(lstStreamType.ListIndex + 1).fade_in = CByte(txtfin.Text)
+    StreamFade(lstStreamType.ListIndex + 1).fade_out = CByte(txtfout.Text)
+    DataChanged = True
+    Exit Sub
+
+ApplyFadeInputs_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.ApplyFadeInputs")
+End Sub
+
+Private Sub txtfin_Change()
+    On Error GoTo txtfin_Change_Err
+
+    Call ApplyFadeInputs
+    Exit Sub
+
+txtfin_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.txtfin_Change")
+End Sub
+
+Private Sub txtfout_Change()
+    On Error GoTo txtfout_Change_Err
+
+    Call ApplyFadeInputs
+    Exit Sub
+
+txtfout_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.txtfout_Change")
 End Sub

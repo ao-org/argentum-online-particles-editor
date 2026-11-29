@@ -39,8 +39,14 @@ Public Const SPIN_SPEED_DIVISOR          As Single = 5
 Public Const FULL_ROTATION_DEGREES       As Single = 360
 Public Const MIN_LIVE_PARTICLES_IN_GROUP As Integer = 2
 
+Public Const FADE_BLOCK_SIGNATURE        As Long = &H45444146
+Public Const FADE_BLOCK_VERSION          As Integer = 1
+Public Const MIN_FADE_PERCENT            As Double = 0
+Public Const MAX_FADE_PERCENT            As Double = 100
+
 Public TotalStreams As Integer
 Public StreamData(1 To MAX_STREAMS) As Stream
+Public StreamFade(1 To MAX_STREAMS) As StreamFadeData
 
 'RGB Type
 Public Type RGB
@@ -81,7 +87,6 @@ Public Type Stream
     move_y2 As Long
     grh_list() As Long
     colortint(0 To 3) As RGB
-    
     speed As Single
     life_counter As Long
     grh_resize As Boolean
@@ -90,6 +95,11 @@ Public Type Stream
 End Type
 
 
+'Desvanecimiento de cada particula, en porcentaje de su vida. Se guarda en un bloque aparte al final de Particles.ind
+Public Type StreamFadeData
+    fade_in  As Byte
+    fade_out As Byte
+End Type
 
 ''
 'The main timer of the game.
