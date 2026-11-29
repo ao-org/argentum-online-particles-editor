@@ -11,5 +11,4 @@
 # Logs que genera el editor (errores.log, custom.log)
 *.log
 
-# Resultados de las busquedas con PowerShell
-busqueda_*.txt
+Particulas.exe

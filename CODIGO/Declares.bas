@@ -23,6 +23,17 @@ Public Const FIRST_COLOR_SET_INDEX As Long = 0
 Public Const LAST_COLOR_SET_INDEX  As Long = 3
 Public Const COLOR_CHANNEL_MAX     As Long = 255
 
+Public Const MIN_FRICTION          As Double = 1
+Public Const MIN_PARTICLE_COUNT    As Double = 1
+Public Const MAX_PARTICLE_COUNT    As Double = 300
+Public Const LONG_MIN_VALUE        As Double = -2147483648#
+Public Const LONG_MAX_VALUE        As Double = 2147483647#
+Public Const INTEGER_MIN_VALUE     As Double = -32768#
+Public Const INTEGER_MAX_VALUE     As Double = 32767#
+Public Const SINGLE_MIN_VALUE      As Double = -3.402823E+38
+Public Const SINGLE_MAX_VALUE      As Double = 3.402823E+38
+Public Const COLOR_INVALID_INPUT   As Long = &HC0C0FF
+
 Public TotalStreams As Integer
 Public StreamData(1 To MAX_STREAMS) As Stream
 

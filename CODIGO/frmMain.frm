@@ -1477,7 +1477,6 @@ Begin VB.Form frmMain
       _ExtentY        =   741
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1840,19 +1839,17 @@ Fondo = 3
 End Sub
 
 Private Sub speed_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo speed_Change_Err
 
-'Arrange decimal separator
-Dim temp As String
-temp = General_Field_Read(1, speed.Text, 44)
-If Not temp = "" Then
-    speed.Text = temp & "." & Right(speed.Text, Len(speed.Text) - Len(temp) - 1)
-    speed.SelStart = Len(speed.Text)
-     speed.SelLength = 0
-End If
-StreamData(frmMain.lstStreamType.ListIndex + 1).speed = speed.Text
+    If Not AcceptDecimalNumberInput(speed, SINGLE_MIN_VALUE, SINGLE_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
 
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).speed = CSng(speed.Text)
+    Exit Sub
+
+speed_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.speed_Change")
 End Sub
 
 Private Sub speed_GotFocus()
@@ -1868,7 +1865,7 @@ DataChanged = True
 StreamData(frmMain.lstStreamType.ListIndex + 1).colortint(lstColorSets.ListIndex).b = BScroll.value
 txtB.Text = BScroll.value
 
-picColor.BackColor = RGB(txtB.Text, txtG.Text, txtR.Text)
+picColor.BackColor = RGB(RScroll.value, GScroll.value, BScroll.value)
 
 End Sub
 Private Sub lstStreamType_Click()
@@ -2170,15 +2167,22 @@ DataChanged = True
 StreamData(frmMain.lstStreamType.ListIndex + 1).colortint(lstColorSets.ListIndex).g = GScroll.value
 txtG.Text = GScroll.value
 
-picColor.BackColor = RGB(txtB.Text, txtG.Text, txtR.Text)
+picColor.BackColor = RGB(RScroll.value, GScroll.value, BScroll.value)
 
 End Sub
 
 Private Sub life_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo life_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).life_counter = life.Text
+    If Not AcceptWholeNumberInput(life, LONG_MIN_VALUE, LONG_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).life_counter = CLng(life.Text)
+    Exit Sub
+
+life_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.life_Change")
 End Sub
 
 Private Sub life_GotFocus()
@@ -2213,7 +2217,7 @@ DataChanged = True
 StreamData(frmMain.lstStreamType.ListIndex + 1).colortint(lstColorSets.ListIndex).r = RScroll.value
 txtR.Text = RScroll.value
 
-picColor.BackColor = RGB(txtB.Text, txtG.Text, txtR.Text)
+picColor.BackColor = RGB(RScroll.value, GScroll.value, BScroll.value)
 
 End Sub
 
@@ -2304,23 +2308,55 @@ Else
    StreamData(frmMain.lstStreamType.ListIndex + 1).grh_resize = False
 End If
 End Sub
+
 Private Sub txtrx_Change()
-On Error Resume Next
-StreamData(frmMain.lstStreamType.ListIndex + 1).grh_resizex = txtrx.Text
+    On Error GoTo txtrx_Change_Err
+
+    If Not AcceptWholeNumberInput(txtrx, INTEGER_MIN_VALUE, INTEGER_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).grh_resizex = CInt(txtrx.Text)
+    Exit Sub
+
+txtrx_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.txtrx_Change")
 End Sub
 
 Private Sub txtry_Change()
-On Error Resume Next
-StreamData(frmMain.lstStreamType.ListIndex + 1).grh_resizey = txtry.Text
+    On Error GoTo txtry_Change_Err
+
+    If Not AcceptWholeNumberInput(txtry, INTEGER_MIN_VALUE, INTEGER_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).grh_resizey = CInt(txtry.Text)
+    Exit Sub
+
+txtry_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.txtry_Change")
 End Sub
 
 Private Sub TxtUserX_Change()
-userX = frmMain.TxtUserX.Text
+    On Error GoTo TxtUserX_Change_Err
+
+    If Not AcceptWholeNumberInput(TxtUserX, INTEGER_MIN_VALUE, INTEGER_MAX_VALUE) Then Exit Sub
+    userX = CInt(TxtUserX.Text)
+    Exit Sub
+
+TxtUserX_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.TxtUserX_Change")
 End Sub
 
 Private Sub txtUserY_Change()
-userY = frmMain.txtUserY.Text
+    On Error GoTo txtUserY_Change_Err
 
+    If Not AcceptWholeNumberInput(txtUserY, INTEGER_MIN_VALUE, INTEGER_MAX_VALUE) Then Exit Sub
+    userY = CInt(txtUserY.Text)
+    Exit Sub
+
+txtUserY_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.txtUserY_Change")
 End Sub
 
 Private Sub vecx1_GotFocus()
@@ -2331,10 +2367,17 @@ vecx1.SelLength = Len(vecx1.Text)
 End Sub
 
 Private Sub vecx1_Change()
-On Error Resume Next
-DataChanged = True
-Rem
-StreamData(frmMain.lstStreamType.ListIndex + 1).vecx1 = vecx1.Text
+    On Error GoTo vecx1_Change_Err
+
+    If Not AcceptWholeNumberInput(vecx1, LONG_MIN_VALUE, LONG_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).vecx1 = CLng(vecx1.Text)
+    Exit Sub
+
+vecx1_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.vecx1_Change")
 End Sub
 
 Private Sub vecx2_GotFocus()
@@ -2345,10 +2388,17 @@ vecx2.SelLength = Len(vecx2.Text)
 End Sub
 
 Private Sub vecx2_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo vecx2_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).vecx2 = vecx2.Text
+    If Not AcceptWholeNumberInput(vecx2, LONG_MIN_VALUE, LONG_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).vecx2 = CLng(vecx2.Text)
+    Exit Sub
+
+vecx2_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.vecx2_Change")
 End Sub
 
 Private Sub vecy1_GotFocus()
@@ -2359,10 +2409,17 @@ vecy1.SelLength = Len(vecy1.Text)
 End Sub
 
 Private Sub vecy1_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo vecy1_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).vecy1 = vecy1.Text
+    If Not AcceptWholeNumberInput(vecy1, LONG_MIN_VALUE, LONG_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).vecy1 = CLng(vecy1.Text)
+    Exit Sub
+
+vecy1_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.vecy1_Change")
 End Sub
 
 Private Sub vecy2_GotFocus()
@@ -2373,10 +2430,17 @@ vecy2.SelLength = Len(vecy2.Text)
 End Sub
 
 Private Sub vecy2_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo vecy2_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).vecy2 = vecy2.Text
+    If Not AcceptWholeNumberInput(vecy2, LONG_MIN_VALUE, LONG_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).vecy2 = CLng(vecy2.Text)
+    Exit Sub
+
+vecy2_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.vecy2_Change")
 End Sub
 
 Private Sub life1_GotFocus()
@@ -2387,10 +2451,17 @@ life1.SelLength = Len(life1.Text)
 End Sub
 
 Private Sub life1_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo life1_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).life1 = life1.Text
+    If Not AcceptWholeNumberInput(life1, LONG_MIN_VALUE, LONG_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).life1 = CLng(life1.Text)
+    Exit Sub
+
+life1_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.life1_Change")
 End Sub
 
 Private Sub life2_GotFocus()
@@ -2401,10 +2472,17 @@ life2.SelLength = Len(life2.Text)
 End Sub
 
 Private Sub life2_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo life2_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).life2 = life2.Text
+    If Not AcceptWholeNumberInput(life2, LONG_MIN_VALUE, LONG_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).life2 = CLng(life2.Text)
+    Exit Sub
+
+life2_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.life2_Change")
 End Sub
 
 Private Sub fric_GotFocus()
@@ -2415,10 +2493,17 @@ fric.SelLength = Len(fric.Text)
 End Sub
 
 Private Sub fric_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo fric_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).friction = fric.Text
+    If Not AcceptWholeNumberInput(fric, MIN_FRICTION, LONG_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).friction = CLng(fric.Text)
+    Exit Sub
+
+fric_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.fric_Change")
 End Sub
 
 Private Sub spin_speedL_GotFocus()
@@ -2429,10 +2514,17 @@ spin_speedL.SelLength = Len(spin_speedH.Text)
 End Sub
 
 Private Sub spin_speedL_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo spin_speedL_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).spin_speedL = spin_speedL.Text
+    If Not AcceptDecimalNumberInput(spin_speedL, SINGLE_MIN_VALUE, SINGLE_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).spin_speedL = CSng(spin_speedL.Text)
+    Exit Sub
+
+spin_speedL_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.spin_speedL_Change")
 End Sub
 
 Private Sub spin_speedH_GotFocus()
@@ -2443,10 +2535,17 @@ spin_speedH.SelLength = Len(spin_speedH.Text)
 End Sub
 
 Private Sub spin_speedH_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo spin_speedH_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).spin_speedH = spin_speedH.Text
+    If Not AcceptDecimalNumberInput(spin_speedH, SINGLE_MIN_VALUE, SINGLE_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).spin_speedH = CSng(spin_speedH.Text)
+    Exit Sub
+
+spin_speedH_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.spin_speedH_Change")
 End Sub
 
 Private Sub txtPCount_GotFocus()
@@ -2457,17 +2556,31 @@ txtPCount.SelLength = Len(txtPCount.Text)
 End Sub
 
 Private Sub txtPCount_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo txtPCount_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).NumOfParticles = txtPCount.Text
+    If Not AcceptWholeNumberInput(txtPCount, MIN_PARTICLE_COUNT, MAX_PARTICLE_COUNT) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).NumOfParticles = CLng(txtPCount.Text)
+    Exit Sub
+
+txtPCount_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.txtPCount_Change")
 End Sub
 
 Private Sub txtX1_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo txtX1_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).x1 = txtX1.Text
+    If Not AcceptWholeNumberInput(txtX1, LONG_MIN_VALUE, LONG_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).x1 = CLng(txtX1.Text)
+    Exit Sub
+
+txtX1_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.txtX1_Change")
 End Sub
 
 Private Sub txtX1_GotFocus()
@@ -2478,10 +2591,17 @@ txtX1.SelLength = Len(txtX1.Text)
 End Sub
 
 Private Sub txtY1_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo txtY1_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).y1 = txtY1.Text
+    If Not AcceptWholeNumberInput(txtY1, LONG_MIN_VALUE, LONG_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).y1 = CLng(txtY1.Text)
+    Exit Sub
+
+txtY1_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.txtY1_Change")
 End Sub
 
 Private Sub txtY1_GotFocus()
@@ -2492,10 +2612,17 @@ txtY1.SelLength = Len(txtY1.Text)
 End Sub
 
 Private Sub txtX2_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo txtX2_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).x2 = txtX2.Text
+    If Not AcceptWholeNumberInput(txtX2, LONG_MIN_VALUE, LONG_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).x2 = CLng(txtX2.Text)
+    Exit Sub
+
+txtX2_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.txtX2_Change")
 End Sub
 
 Private Sub txtX2_GotFocus()
@@ -2506,10 +2633,17 @@ txtX2.SelLength = Len(txtX2.Text)
 End Sub
 
 Private Sub txtY2_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo txtY2_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).y2 = txtY2.Text
+    If Not AcceptWholeNumberInput(txtY2, LONG_MIN_VALUE, LONG_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).y2 = CLng(txtY2.Text)
+    Exit Sub
+
+txtY2_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.txtY2_Change")
 End Sub
 
 Private Sub txtY2_GotFocus()
@@ -2520,10 +2654,17 @@ txtY2.SelLength = Len(txtY2.Text)
 End Sub
 
 Private Sub txtAngle_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo txtAngle_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).angle = txtAngle.Text
+    If Not AcceptWholeNumberInput(txtAngle, LONG_MIN_VALUE, LONG_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).angle = CLng(txtAngle.Text)
+    Exit Sub
+
+txtAngle_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.txtAngle_Change")
 End Sub
 
 Private Sub txtAngle_GotFocus()
@@ -2534,10 +2675,17 @@ txtAngle.SelLength = Len(txtAngle.Text)
 End Sub
 
 Private Sub txtGravStrength_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo txtGravStrength_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).grav_strength = txtGravStrength.Text
+    If Not AcceptWholeNumberInput(txtGravStrength, LONG_MIN_VALUE, LONG_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).grav_strength = CLng(txtGravStrength.Text)
+    Exit Sub
+
+txtGravStrength_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.txtGravStrength_Change")
 End Sub
 
 Private Sub txtGravStrength_GotFocus()
@@ -2548,10 +2696,17 @@ txtGravStrength.SelLength = Len(txtGravStrength.Text)
 End Sub
 
 Private Sub txtBounceStrength_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo txtBounceStrength_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).bounce_strength = txtBounceStrength.Text
+    If Not AcceptWholeNumberInput(txtBounceStrength, LONG_MIN_VALUE, LONG_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).bounce_strength = CLng(txtBounceStrength.Text)
+    Exit Sub
+
+txtBounceStrength_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.txtBounceStrength_Change")
 End Sub
 
 Private Sub txtBounceStrength_GotFocus()
@@ -2562,10 +2717,17 @@ txtBounceStrength.SelLength = Len(txtBounceStrength.Text)
 End Sub
 
 Private Sub move_x1_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo move_x1_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).move_x1 = move_x1.Text
+    If Not AcceptWholeNumberInput(move_x1, LONG_MIN_VALUE, LONG_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).move_x1 = CLng(move_x1.Text)
+    Exit Sub
+
+move_x1_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.move_x1_Change")
 End Sub
 
 Private Sub move_x1_GotFocus()
@@ -2576,10 +2738,17 @@ move_x1.SelLength = Len(move_x1.Text)
 End Sub
 
 Private Sub move_x2_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo move_x2_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).move_x2 = move_x2.Text
+    If Not AcceptWholeNumberInput(move_x2, LONG_MIN_VALUE, LONG_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).move_x2 = CLng(move_x2.Text)
+    Exit Sub
+
+move_x2_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.move_x2_Change")
 End Sub
 
 Private Sub move_x2_GotFocus()
@@ -2590,10 +2759,17 @@ move_x2.SelLength = Len(move_x2.Text)
 End Sub
 
 Private Sub move_y1_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo move_y1_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).move_y1 = move_y1.Text
+    If Not AcceptWholeNumberInput(move_y1, LONG_MIN_VALUE, LONG_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).move_y1 = CLng(move_y1.Text)
+    Exit Sub
+
+move_y1_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.move_y1_Change")
 End Sub
 
 Private Sub move_y1_GotFocus()
@@ -2604,10 +2780,17 @@ move_y1.SelLength = Len(move_y1.Text)
 End Sub
 
 Private Sub move_y2_Change()
-On Error Resume Next
-DataChanged = True
+    On Error GoTo move_y2_Change_Err
 
-StreamData(frmMain.lstStreamType.ListIndex + 1).move_y2 = move_y2.Text
+    If Not AcceptWholeNumberInput(move_y2, LONG_MIN_VALUE, LONG_MAX_VALUE) Then Exit Sub
+    If Not HasSelectedStream() Then Exit Sub
+
+    DataChanged = True
+    StreamData(lstStreamType.ListIndex + 1).move_y2 = CLng(move_y2.Text)
+    Exit Sub
+
+move_y2_Change_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.move_y2_Change")
 End Sub
 
 Private Sub move_y2_GotFocus()
@@ -2762,4 +2945,48 @@ Private Function InGameArea() As Boolean
     InGameArea = True
 End Function
 
+Private Function HasSelectedStream() As Boolean
+    On Error GoTo HasSelectedStream_Err
 
+    HasSelectedStream = (lstStreamType.ListIndex >= 0)
+    Exit Function
+
+HasSelectedStream_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.HasSelectedStream")
+End Function
+
+Private Function AcceptWholeNumberInput(ByVal txtInput As TextBox, ByVal minValue As Double, ByVal maxValue As Double) As Boolean
+    On Error GoTo AcceptWholeNumberInput_Err
+
+    AcceptWholeNumberInput = IsValidWholeNumber(txtInput.Text, minValue, maxValue)
+    Call MarkInputValidity(txtInput, AcceptWholeNumberInput)
+    Exit Function
+
+AcceptWholeNumberInput_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.AcceptWholeNumberInput")
+End Function
+
+Private Function AcceptDecimalNumberInput(ByVal txtInput As TextBox, ByVal minValue As Double, ByVal maxValue As Double) As Boolean
+    On Error GoTo AcceptDecimalNumberInput_Err
+
+    AcceptDecimalNumberInput = IsValidDecimalNumber(txtInput.Text, minValue, maxValue)
+    Call MarkInputValidity(txtInput, AcceptDecimalNumberInput)
+    Exit Function
+
+AcceptDecimalNumberInput_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.AcceptDecimalNumberInput")
+End Function
+
+Private Sub MarkInputValidity(ByVal txtInput As TextBox, ByVal isValidInput As Boolean)
+    On Error GoTo MarkInputValidity_Err
+
+    If isValidInput Then
+        txtInput.BackColor = vbWindowBackground
+    Else
+        txtInput.BackColor = COLOR_INVALID_INPUT
+    End If
+    Exit Sub
+
+MarkInputValidity_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.MarkInputValidity")
+End Sub

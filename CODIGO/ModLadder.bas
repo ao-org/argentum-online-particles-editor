@@ -345,10 +345,42 @@ Public Function General_File_Exists(ByVal file_path As String, ByVal file_type A
 End Function
 
 
+Public Function IsValidWholeNumber(ByVal inputText As String, ByVal minValue As Double, ByVal maxValue As Double) As Boolean
+    On Error GoTo IsValidWholeNumber_Err
 
+    Dim parsedValue As Double
 
+    If Not IsNumeric(inputText) Then Exit Function
 
+    parsedValue = CDbl(inputText)
+    If parsedValue <> Fix(parsedValue) Then Exit Function
+    If parsedValue < minValue Or parsedValue > maxValue Then Exit Function
 
+    IsValidWholeNumber = True
+    Exit Function
+
+IsValidWholeNumber_Err:
+    'Un texto que no se puede convertir es simplemente invalido
+    IsValidWholeNumber = False
+End Function
+
+Public Function IsValidDecimalNumber(ByVal inputText As String, ByVal minValue As Double, ByVal maxValue As Double) As Boolean
+    On Error GoTo IsValidDecimalNumber_Err
+
+    Dim parsedValue As Double
+
+    If Not IsNumeric(inputText) Then Exit Function
+
+    parsedValue = CDbl(inputText)
+    If parsedValue < minValue Or parsedValue > maxValue Then Exit Function
+
+    IsValidDecimalNumber = True
+    Exit Function
+
+IsValidDecimalNumber_Err:
+    'Un texto que no se puede convertir es simplemente invalido
+    IsValidDecimalNumber = False
+End Function
 
 Public Sub CargarIndices()
 
