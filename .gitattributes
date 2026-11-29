@@ -1,62 +1,38 @@
-# Auto-CRLF setting.
-* text eol=crlf
-/INIT/sinfo.dat eol=lf
-/GRAFICOS/Fonts/font1.dat eol=lf
-/GRAFICOS/Fonts/font2.dat eol=lf
-/GRAFICOS/Fonts/font3.dat eol=lf
+# Por defecto: git detecta si el archivo es texto y normaliza los finales de linea
+* text=auto
 
-# Declare encoding of all files for code.
-# Set the default behavior, in case people don't have core.autocrlf set.
-* text eol=auto
+# Codigo y proyecto de VB6: siempre CRLF (VB6 no lee bien otros finales de linea)
 *.bas text eol=crlf
-*.frm text eol=crlf
-*.log text eol=crlf
-*.vbp text eol=crlf
 *.cls text eol=crlf
-*.vbw text eol=crlf
+*.frm text eol=crlf
+*.ctl text eol=crlf
 *.dsr text eol=crlf
+*.vbp text eol=crlf
+*.vbw text eol=crlf
+
+# Configuracion y textos usados desde Windows
 *.ini text eol=crlf
+*.log text eol=crlf
+
+# Scripts de bash: siempre LF (con CRLF fallan en Git Bash)
+*.sh text eol=lf
+
+# Binarios: nunca convertir
+*.frx binary
+*.FRX binary
+*.ctx binary
 *.res binary
 *.RES binary
-*.frx binary
 *.exe binary
+*.EXE binary
 *.dll binary
-*.ico binary
-*.gif binary
-*.ocx binary
-*.tlb binary
-*.ocx.bin binary
-*.ism binary
-*.bin binary
-*.aps binary
-*.ncb binary
-*.exe.compat binary
-*.ocx.compat binary
-*.json encoding=ansi
-
-# Declare file types.
-# The - is a negation symbol, so  -text it means"not" text
-*.msv binary
-*.frx binary
-*.ico binary
-*.png binary
-*.gif binary
-*.jpg binary
-*.gif binary
-*.bmp binary
-*.mcl binary
-*.dll binary
-*.ind binary
-*.con binary
-*.bin binary
-*.mid binary
-*.mp3 binary
-*.wav binary
-*.ao binary
+*.DLL binary
 *.ocx binary
 *.OCX binary
-*.map binary
-*.exe binary
-*.ani binary
-*.inf binary
-*.res binary
+*.tlb binary
+*.ind binary
+*.ico binary
+*.bmp binary
+*.png binary
+*.jpg binary
+*.gif binary
