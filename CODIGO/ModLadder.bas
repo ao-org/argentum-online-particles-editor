@@ -121,33 +121,43 @@ ErrorHandler:
 End Function
 
 Public Function General_Char_Particle_Create(ByVal ParticulaInd As Long, ByVal char_index As Integer, Optional ByVal particle_life As Long = 0) As Long
+    On Error GoTo General_Char_Particle_Create_Err
 
-Dim Rgb_List(0 To 3) As Long
-Rgb_List(0) = RGB(StreamData(ParticulaInd).colortint(0).r, StreamData(ParticulaInd).colortint(0).g, StreamData(ParticulaInd).colortint(0).b)
-Rgb_List(1) = RGB(StreamData(ParticulaInd).colortint(1).r, StreamData(ParticulaInd).colortint(1).g, StreamData(ParticulaInd).colortint(1).b)
-Rgb_List(2) = RGB(StreamData(ParticulaInd).colortint(2).r, StreamData(ParticulaInd).colortint(2).g, StreamData(ParticulaInd).colortint(2).b)
-Rgb_List(3) = RGB(StreamData(ParticulaInd).colortint(3).r, StreamData(ParticulaInd).colortint(3).g, StreamData(ParticulaInd).colortint(3).b)
+    Dim Rgb_List(0 To 3) As Long
 
+    Rgb_List(0) = BuildParticleColor(StreamData(ParticulaInd).colortint(0))
+    Rgb_List(1) = BuildParticleColor(StreamData(ParticulaInd).colortint(1))
+    Rgb_List(2) = BuildParticleColor(StreamData(ParticulaInd).colortint(2))
+    Rgb_List(3) = BuildParticleColor(StreamData(ParticulaInd).colortint(3))
+    Exit Function
 
+General_Char_Particle_Create_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "ModLadder.General_Char_Particle_Create")
 End Function
 
 Public Function General_Particle_Create(ByVal ParticulaInd As Long, ByVal x As Integer, ByVal y As Integer, Optional ByVal particle_life As Long = 0) As Long
+    On Error GoTo General_Particle_Create_Err
 
-Dim Rgb_List(0 To 3) As Long
-Rgb_List(0) = RGB(StreamData(ParticulaInd).colortint(0).r, StreamData(ParticulaInd).colortint(0).g, StreamData(ParticulaInd).colortint(0).b)
-Rgb_List(1) = RGB(StreamData(ParticulaInd).colortint(1).r, StreamData(ParticulaInd).colortint(1).g, StreamData(ParticulaInd).colortint(1).b)
-Rgb_List(2) = RGB(StreamData(ParticulaInd).colortint(2).r, StreamData(ParticulaInd).colortint(2).g, StreamData(ParticulaInd).colortint(2).b)
-Rgb_List(3) = RGB(StreamData(ParticulaInd).colortint(3).r, StreamData(ParticulaInd).colortint(3).g, StreamData(ParticulaInd).colortint(3).b)
+    Dim Rgb_List(0 To 3) As Long
 
-General_Particle_Create = engine.Particle_Group_Create(x, y, StreamData(ParticulaInd).grh_list, Rgb_List(), StreamData(ParticulaInd).NumOfParticles, ParticulaInd, _
-    StreamData(ParticulaInd).AlphaBlend, IIf(particle_life = 0, StreamData(ParticulaInd).life_counter, particle_life), StreamData(ParticulaInd).speed, , StreamData(ParticulaInd).x1, StreamData(ParticulaInd).y1, StreamData(ParticulaInd).angle, _
-    StreamData(ParticulaInd).vecx1, StreamData(ParticulaInd).vecx2, StreamData(ParticulaInd).vecy1, StreamData(ParticulaInd).vecy2, _
-    StreamData(ParticulaInd).life1, StreamData(ParticulaInd).life2, StreamData(ParticulaInd).friction, StreamData(ParticulaInd).spin_speedL, _
-    StreamData(ParticulaInd).gravity, StreamData(ParticulaInd).grav_strength, StreamData(ParticulaInd).bounce_strength, StreamData(ParticulaInd).x2, _
-    StreamData(ParticulaInd).y2, StreamData(ParticulaInd).XMove, StreamData(ParticulaInd).move_x1, StreamData(ParticulaInd).move_x2, StreamData(ParticulaInd).move_y1, _
-    StreamData(ParticulaInd).move_y2, StreamData(ParticulaInd).YMove, StreamData(ParticulaInd).spin_speedH, StreamData(ParticulaInd).spin, StreamData(ParticulaInd).grh_resize, StreamData(ParticulaInd).grh_resizex, StreamData(ParticulaInd).grh_resizey)
+    Rgb_List(0) = BuildParticleColor(StreamData(ParticulaInd).colortint(0))
+    Rgb_List(1) = BuildParticleColor(StreamData(ParticulaInd).colortint(1))
+    Rgb_List(2) = BuildParticleColor(StreamData(ParticulaInd).colortint(2))
+    Rgb_List(3) = BuildParticleColor(StreamData(ParticulaInd).colortint(3))
 
+    General_Particle_Create = engine.Particle_Group_Create(x, y, StreamData(ParticulaInd).grh_list, Rgb_List(), StreamData(ParticulaInd).NumOfParticles, ParticulaInd, _
+        StreamData(ParticulaInd).AlphaBlend, IIf(particle_life = 0, StreamData(ParticulaInd).life_counter, particle_life), StreamData(ParticulaInd).speed, , StreamData(ParticulaInd).x1, StreamData(ParticulaInd).y1, StreamData(ParticulaInd).angle, _
+        StreamData(ParticulaInd).vecx1, StreamData(ParticulaInd).vecx2, StreamData(ParticulaInd).vecy1, StreamData(ParticulaInd).vecy2, _
+        StreamData(ParticulaInd).life1, StreamData(ParticulaInd).life2, StreamData(ParticulaInd).friction, StreamData(ParticulaInd).spin_speedL, _
+        StreamData(ParticulaInd).gravity, StreamData(ParticulaInd).grav_strength, StreamData(ParticulaInd).bounce_strength, StreamData(ParticulaInd).x2, _
+        StreamData(ParticulaInd).y2, StreamData(ParticulaInd).XMove, StreamData(ParticulaInd).move_x1, StreamData(ParticulaInd).move_x2, StreamData(ParticulaInd).move_y1, _
+        StreamData(ParticulaInd).move_y2, StreamData(ParticulaInd).YMove, StreamData(ParticulaInd).spin_speedH, StreamData(ParticulaInd).spin, StreamData(ParticulaInd).grh_resize, StreamData(ParticulaInd).grh_resizex, StreamData(ParticulaInd).grh_resizey)
+    Exit Function
+
+General_Particle_Create_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "ModLadder.General_Particle_Create")
 End Function
+
 Public Sub General_Var_Write(ByVal file As String, ByVal Main As String, ByVal var As String, ByVal value As String)
 '*****************************************************************
 'Author: Aaron Perkins
@@ -380,6 +390,34 @@ Public Function IsValidDecimalNumber(ByVal inputText As String, ByVal minValue A
 IsValidDecimalNumber_Err:
     'Un texto que no se puede convertir es simplemente invalido
     IsValidDecimalNumber = False
+End Function
+
+
+Public Function BuildParticleColor(ByRef colorSet As RGB) As Long
+    On Error GoTo BuildParticleColor_Err
+
+    'Mismo orden de canales que el cliente: el azul guardado se dibuja como rojo y viceversa
+    BuildParticleColor = ARGB(colorSet.b, colorSet.g, colorSet.r, PARTICLE_ALPHA_OPAQUE)
+    Exit Function
+
+BuildParticleColor_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "ModLadder.BuildParticleColor")
+End Function
+
+Public Function ApplyColorAlpha(ByVal colorValue As Long, ByVal alphaValue As Byte) As Long
+    On Error GoTo ApplyColorAlpha_Err
+
+    'Reemplaza el byte alto (alfa) respetando el signo del Long
+    If alphaValue > 127 Then
+        ApplyColorAlpha = (colorValue And &HFFFFFF) Or ((CLng(alphaValue) - 128) * &H1000000) Or &H80000000
+    Else
+        ApplyColorAlpha = (colorValue And &HFFFFFF) Or (CLng(alphaValue) * &H1000000)
+    End If
+    Exit Function
+
+ApplyColorAlpha_Err:
+    'Se usa en cada frame: ante un error se devuelve el color sin cambios, sin avisos
+    ApplyColorAlpha = colorValue
 End Function
 
 Public Sub CargarIndices()

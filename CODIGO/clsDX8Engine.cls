@@ -148,6 +148,7 @@ Private Type Particle
     grh_resize As Boolean
     grh_resizex As Integer
     grh_resizey As Integer
+    alpha As Byte
 End Type
 
 'Modified by: Ryan Cain (Onezero)
@@ -210,6 +211,7 @@ Private Type particle_group
     grh_resize As Boolean
     grh_resizex As Integer
     grh_resizey As Integer
+    PartCountLive As Integer
 End Type
 
 
@@ -566,6 +568,8 @@ Public Sub Engine_Init()
     D3DDevice.SetRenderState D3DRS_SRCBLEND, D3DBLEND_SRCALPHA
     D3DDevice.SetRenderState D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA
     D3DDevice.SetRenderState D3DRS_ALPHABLENDENABLE, True
+    'Igual que el cliente: la transparencia final es la de la textura por la del color
+    Call D3DDevice.SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE)
     
     Call SurfaceDB.Init(D3DX, D3DDevice, General_Get_Free_Ram_Bytes)
 
@@ -1388,6 +1392,9 @@ Private Sub Particle_Group_Destroy(ByVal particle_group_index As Long)
    ' ElseIf particle_group_index = meteo_particle Then
       '  meteo_particle = 0
     End If
+
+    'Si se destruye la particula de la vista previa, se limpia la referencia para no dibujar un grupo inexistente
+    If particle_group_index = meteo_particle Then meteo_particle = 0
     
     particle_group_list(particle_group_index) = temp
     
@@ -1628,97 +1635,76 @@ Private Sub Particle_Group_Render(ByVal particle_group_index As Long, ByVal scre
 'Last Modify Date: 5/15/2003
 'Renders a particle stream at a paticular screen point
 '*****************************************************************
-    Dim loopc As Long
+    On Error GoTo Particle_Group_Render_Err
+
+    Dim loopc            As Long
     Dim temp_rgb(0 To 3) As Long
-    Dim no_move As Boolean
-    
+    Dim no_move          As Boolean
+    Dim liveParticles    As Integer
+
     'Set colors
     temp_rgb(0) = particle_group_list(particle_group_index).Rgb_List(0)
     temp_rgb(1) = particle_group_list(particle_group_index).Rgb_List(1)
     temp_rgb(2) = particle_group_list(particle_group_index).Rgb_List(2)
     temp_rgb(3) = particle_group_list(particle_group_index).Rgb_List(3)
-    
-    If particle_group_list(particle_group_index).alive_counter Then
-    
-        'See if it is time to move a particle
-        particle_group_list(particle_group_index).frame_counter = particle_group_list(particle_group_index).frame_counter + timerTicksPerFrame
-        If particle_group_list(particle_group_index).frame_counter > particle_group_list(particle_group_index).frame_speed Then
-            particle_group_list(particle_group_index).frame_counter = 0
-            no_move = False
-        Else
-            no_move = True
-        End If
-    
-    
-        'If it's still alive render all the particles inside
-        For loopc = 1 To particle_group_list(particle_group_index).particle_count
-        
-            'Render particle
-            Particle_Render particle_group_list(particle_group_index).particle_stream(loopc), _
-                            screen_x, screen_y, _
-                            particle_group_list(particle_group_index).grh_index_list(Round(RandomNumber(1, particle_group_list(particle_group_index).grh_index_count), 0)), _
-                            temp_rgb(), _
-                            particle_group_list(particle_group_index).alpha_blend, no_move, _
-                            particle_group_list(particle_group_index).x1, particle_group_list(particle_group_index).y1, particle_group_list(particle_group_index).angle, _
-                            particle_group_list(particle_group_index).vecx1, particle_group_list(particle_group_index).vecx2, _
-                            particle_group_list(particle_group_index).vecy1, particle_group_list(particle_group_index).vecy2, _
-                            particle_group_list(particle_group_index).life1, particle_group_list(particle_group_index).life2, _
-                            particle_group_list(particle_group_index).fric, particle_group_list(particle_group_index).spin_speedL, _
-                            particle_group_list(particle_group_index).gravity, particle_group_list(particle_group_index).grav_strength, _
-                            particle_group_list(particle_group_index).bounce_strength, particle_group_list(particle_group_index).x2, _
-                            particle_group_list(particle_group_index).y2, particle_group_list(particle_group_index).XMove, _
-                            particle_group_list(particle_group_index).move_x1, particle_group_list(particle_group_index).move_x2, _
-                            particle_group_list(particle_group_index).move_y1, particle_group_list(particle_group_index).move_y2, _
-                            particle_group_list(particle_group_index).YMove, particle_group_list(particle_group_index).spin_speedH, _
-                            particle_group_list(particle_group_index).spin, particle_group_list(particle_group_index).grh_resize, particle_group_list(particle_group_index).grh_resizex, particle_group_list(particle_group_index).grh_resizey, particle_group_list(particle_group_index).matar
-        Next loopc
-        
-        If no_move = False Then
-            'Update the group alive counter
-            If particle_group_list(particle_group_index).never_die = False Then
-                particle_group_list(particle_group_index).alive_counter = particle_group_list(particle_group_index).alive_counter - 1
-            End If
-        End If
-    
-    Else
-        'If it's dead destroy it
+
+    'Grupo muerto: deja de generar particulas y se destruye cuando quedan pocas vivas (igual que el cliente)
+    If particle_group_list(particle_group_index).alive_counter = 0 Then
         particle_group_list(particle_group_index).matar = True
-        
-        
-                particle_group_list(particle_group_index).frame_counter = particle_group_list(particle_group_index).frame_counter + timerTicksPerFrame
-        If particle_group_list(particle_group_index).frame_counter > particle_group_list(particle_group_index).frame_speed Then
-            particle_group_list(particle_group_index).frame_counter = 0
-            no_move = False
-        Else
-            no_move = True
+        If particle_group_list(particle_group_index).PartCountLive <= MIN_LIVE_PARTICLES_IN_GROUP Then
+            Call Particle_Group_Destroy(particle_group_index)
+            Exit Sub
         End If
-    
-        
-        
-        For loopc = 1 To particle_group_list(particle_group_index).particle_count
-        
-            'Render particle
-            Particle_Render particle_group_list(particle_group_index).particle_stream(loopc), _
-                            screen_x, screen_y, _
-                            particle_group_list(particle_group_index).grh_index_list(Round(RandomNumber(1, particle_group_list(particle_group_index).grh_index_count), 0)), _
-                            temp_rgb(), _
-                            particle_group_list(particle_group_index).alpha_blend, no_move, _
-                            particle_group_list(particle_group_index).x1, particle_group_list(particle_group_index).y1, particle_group_list(particle_group_index).angle, _
-                            particle_group_list(particle_group_index).vecx1, particle_group_list(particle_group_index).vecx2, _
-                            particle_group_list(particle_group_index).vecy1, particle_group_list(particle_group_index).vecy2, _
-                            particle_group_list(particle_group_index).life1, particle_group_list(particle_group_index).life2, _
-                            particle_group_list(particle_group_index).fric, particle_group_list(particle_group_index).spin_speedL, _
-                            particle_group_list(particle_group_index).gravity, particle_group_list(particle_group_index).grav_strength, _
-                            particle_group_list(particle_group_index).bounce_strength, particle_group_list(particle_group_index).x2, _
-                            particle_group_list(particle_group_index).y2, particle_group_list(particle_group_index).XMove, _
-                            particle_group_list(particle_group_index).move_x1, particle_group_list(particle_group_index).move_x2, _
-                            particle_group_list(particle_group_index).move_y1, particle_group_list(particle_group_index).move_y2, _
-                            particle_group_list(particle_group_index).YMove, particle_group_list(particle_group_index).spin_speedH, _
-                            particle_group_list(particle_group_index).spin, particle_group_list(particle_group_index).grh_resize, particle_group_list(particle_group_index).grh_resizex, particle_group_list(particle_group_index).grh_resizey, particle_group_list(particle_group_index).matar
-        Next loopc
-      Rem  If particle_group_list(particle_group_index).destruir Then
-       Rem Particle_Group_Destroy (particle_group_index)
     End If
+
+    'See if it is time to move a particle
+    particle_group_list(particle_group_index).frame_counter = particle_group_list(particle_group_index).frame_counter + timerTicksPerFrame
+    If particle_group_list(particle_group_index).frame_counter > particle_group_list(particle_group_index).frame_speed Then
+        particle_group_list(particle_group_index).frame_counter = 0
+        no_move = False
+    Else
+        no_move = True
+    End If
+
+    For loopc = 1 To particle_group_list(particle_group_index).particle_count
+        Call Particle_Render(particle_group_list(particle_group_index).particle_stream(loopc), _
+                             screen_x, screen_y, _
+                             particle_group_list(particle_group_index).grh_index_list(Round(RandomNumber(1, particle_group_list(particle_group_index).grh_index_count), 0)), _
+                             temp_rgb(), _
+                             particle_group_list(particle_group_index).alpha_blend, no_move, _
+                             particle_group_list(particle_group_index).x1, particle_group_list(particle_group_index).y1, particle_group_list(particle_group_index).angle, _
+                             particle_group_list(particle_group_index).vecx1, particle_group_list(particle_group_index).vecx2, _
+                             particle_group_list(particle_group_index).vecy1, particle_group_list(particle_group_index).vecy2, _
+                             particle_group_list(particle_group_index).life1, particle_group_list(particle_group_index).life2, _
+                             particle_group_list(particle_group_index).fric, particle_group_list(particle_group_index).spin_speedL, _
+                             particle_group_list(particle_group_index).gravity, particle_group_list(particle_group_index).grav_strength, _
+                             particle_group_list(particle_group_index).bounce_strength, particle_group_list(particle_group_index).x2, _
+                             particle_group_list(particle_group_index).y2, particle_group_list(particle_group_index).XMove, _
+                             particle_group_list(particle_group_index).move_x1, particle_group_list(particle_group_index).move_x2, _
+                             particle_group_list(particle_group_index).move_y1, particle_group_list(particle_group_index).move_y2, _
+                             particle_group_list(particle_group_index).YMove, particle_group_list(particle_group_index).spin_speedH, _
+                             particle_group_list(particle_group_index).spin, particle_group_list(particle_group_index).grh_resize, _
+                             particle_group_list(particle_group_index).grh_resizex, particle_group_list(particle_group_index).grh_resizey, _
+                             particle_group_list(particle_group_index).matar)
+
+        If particle_group_list(particle_group_index).particle_stream(loopc).alive_counter > 0 Then
+            liveParticles = liveParticles + 1
+        End If
+    Next loopc
+
+    particle_group_list(particle_group_index).PartCountLive = liveParticles
+
+    'Update the group alive counter
+    If no_move = False Then
+        If particle_group_list(particle_group_index).never_die = False And particle_group_list(particle_group_index).alive_counter > 0 Then
+            particle_group_list(particle_group_index).alive_counter = particle_group_list(particle_group_index).alive_counter - 1
+        End If
+    End If
+    Exit Sub
+
+Particle_Group_Render_Err:
+    'Se ejecuta en cada frame: solo se registra en el log, sin MsgBox
+    Call LogError(Now & " clsDX8Engine.Particle_Group_Render - Error " & Err.Number & ": " & Err.Description)
 End Sub
 
 Private Sub Particle_Render(ByRef temp_particle As Particle, ByVal screen_x As Integer, ByVal screen_y As Integer, _
@@ -1753,6 +1739,7 @@ Private Sub Particle_Render(ByRef temp_particle As Particle, ByVal screen_x As I
             temp_particle.angle = angle
             temp_particle.alive_counter = RandomNumber(life1, life2)
             temp_particle.friction = fric
+            temp_particle.alpha = PARTICLE_ALPHA_OPAQUE
         Else
             'Continue old particle
             'Do gravity
@@ -1772,10 +1759,10 @@ Private Sub Particle_Render(ByRef temp_particle As Particle, ByVal screen_x As I
                 End If
             End If
             'Do rotation
-            If spin = True Then temp_particle.Grh.angle = temp_particle.Grh.angle + (RandomNumber(spin_speedL, spin_speedH) / 100)
-            If temp_particle.angle >= 360 Then
-                temp_particle.angle = 0
-            End If
+            If spin = True Then temp_particle.Grh.angle = temp_particle.Grh.angle + (RandomNumber(spin_speedL, spin_speedH) / SPIN_SPEED_DIVISOR)
+            Do While temp_particle.Grh.angle >= FULL_ROTATION_DEGREES
+                temp_particle.Grh.angle = temp_particle.Grh.angle - FULL_ROTATION_DEGREES
+            Loop
             
             If XMove = True Then temp_particle.vector_x = RandomNumber(move_x1, move_x2)
             If YMove = True Then temp_particle.vector_y = RandomNumber(move_y1, move_y2)
@@ -1791,6 +1778,14 @@ Private Sub Particle_Render(ByRef temp_particle As Particle, ByVal screen_x As I
     temp_particle.grh_resize = grh_resize
     temp_particle.grh_resizex = grh_resizex
     temp_particle.grh_resizey = grh_resizey
+
+    'Sin alpha blend, la transparencia de la particula se aplica a sus colores (igual que el cliente)
+    If Not alpha_blend Then
+        Rgb_List(0) = ApplyColorAlpha(Rgb_List(0), temp_particle.alpha)
+        Rgb_List(1) = ApplyColorAlpha(Rgb_List(1), temp_particle.alpha)
+        Rgb_List(2) = ApplyColorAlpha(Rgb_List(2), temp_particle.alpha)
+        Rgb_List(3) = ApplyColorAlpha(Rgb_List(3), temp_particle.alpha)
+    End If
     'Draw it
     If grh_resize = True Then
         If temp_particle.Grh.GrhIndex Then

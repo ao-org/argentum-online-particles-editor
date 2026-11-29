@@ -34,6 +34,11 @@ Public Const SINGLE_MIN_VALUE      As Double = -3.402823E+38
 Public Const SINGLE_MAX_VALUE      As Double = 3.402823E+38
 Public Const COLOR_INVALID_INPUT   As Long = &HC0C0FF
 
+Public Const PARTICLE_ALPHA_OPAQUE       As Byte = 255
+Public Const SPIN_SPEED_DIVISOR          As Single = 5
+Public Const FULL_ROTATION_DEGREES       As Single = 360
+Public Const MIN_LIVE_PARTICLES_IN_GROUP As Integer = 2
+
 Public TotalStreams As Integer
 Public StreamData(1 To MAX_STREAMS) As Stream
 
