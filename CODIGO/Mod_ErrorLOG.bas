@@ -35,21 +35,35 @@ Attribute VB_Name = "Mod_ErrorLOG"
 Option Explicit
 
 Public Sub LogError(desc As String)
-On Error Resume Next
-Dim nfile As Integer
-nfile = FreeFile ' obtenemos un canal
-Open App.Path & "\errores.log" For Append As #nfile
-Print #nfile, desc
-Close #nfile
+    On Error Resume Next
+
+    Dim nfile As Integer
+
+    nfile = FreeFile() ' obtenemos un canal
+    Open App.Path & "\errores.log" For Append As #nfile
+    Print #nfile, desc
+    Close #nfile
 End Sub
 
 Public Sub LogCustom(desc As String)
-On Error Resume Next
-Dim nfile As Integer
-nfile = FreeFile ' obtenemos un canal
-Open App.Path & "\custom.log" For Append As #nfile
-Print #nfile, Now & " " & desc
-Close #nfile
+    On Error Resume Next
+
+    Dim nfile As Integer
+
+    nfile = FreeFile() ' obtenemos un canal
+    Open App.Path & "\custom.log" For Append As #nfile
+    Print #nfile, Now & " " & desc
+    Close #nfile
 End Sub
 
+Public Sub ReportEditorError(ByVal errorNumber As Long, ByVal errorDescription As String, ByVal procedureName As String)
+    'Es el propio reportador de errores: si falla, no debe generar otro error
+    On Error Resume Next
 
+    Dim errorMessage As String
+
+    errorMessage = procedureName & " - Error " & errorNumber & ": " & errorDescription
+
+    Call LogError(Now & " " & errorMessage)
+    Call MsgBox(errorMessage, vbCritical, "Error")
+End Sub

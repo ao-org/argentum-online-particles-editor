@@ -22,6 +22,7 @@ Class=clsDX8Engine; CODIGO\clsDX8Engine.cls
 Class=clsTexManager; CODIGO\clsSurfaceManager.cls
 Module=ModLadder; CODIGO\ModLadder.bas
 Object={F9043C88-F6F2-101A-A3C9-08002B2F49FB}#1.2#0; COMDLG32.OCX
+Module=Mod_ErrorLOG; CODIGO\Mod_ErrorLOG.bas
 IconForm="frmCargando"
 Startup="Sub Main"
 HelpFile=""

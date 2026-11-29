@@ -15,8 +15,16 @@ Public DirGraficos As String
 Public DirInits As String
 
 Rem Particle Groups
+Public Const MAX_STREAMS           As Integer = 500
+Public Const PARTICLES_FILE_NAME   As String = "Particles.ind"
+Public Const TEMP_FILE_EXTENSION   As String = ".tmp"
+Public Const BACKUP_FILE_EXTENSION As String = ".bak"
+Public Const FIRST_COLOR_SET_INDEX As Long = 0
+Public Const LAST_COLOR_SET_INDEX  As Long = 3
+Public Const COLOR_CHANNEL_MAX     As Long = 255
+
 Public TotalStreams As Integer
-Public StreamData(1 To 500) As Stream
+Public StreamData(1 To MAX_STREAMS) As Stream
 
 'RGB Type
 Public Type RGB

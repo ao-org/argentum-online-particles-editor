@@ -1,15 +1,15 @@
-cuentas/*
-Logs/*
-Charfile/*
-Logs/*
-Foros/*
-WorldBackup/*
-Guilds/*
-Codigo/*.log
-.DS_Store
+# Archivos temporales de VB6
 *.vbw
 *.csi
 *.OBJ
-bkNpcs.dat
-Editor de Particulas.exe
-Guilds/guildsinfo.inf
+*.exp
+*.lib
+*.scc
+*.tmp
+.DS_Store
+
+# Logs que genera el editor (errores.log, custom.log)
+*.log
+
+# Resultados de las busquedas con PowerShell
+busqueda_*.txt

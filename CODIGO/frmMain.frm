@@ -1739,53 +1739,64 @@ Private Sub Command2_Click()
 Call cmdSaveAll_Click
 End Sub
 
-
 Private Sub Command3_Click()
-Dim n As Integer
-Dim namesito As String
-namesito = InputBox("Por favor ingrese el nuevo nombre", "Cambiar Nombre")
-If namesito = "" Then Exit Sub
-StreamData(lstStreamType.ListIndex + 1).Name = namesito
+    On Error GoTo Command3_Click_Err
 
-'ReyarB
-    Me.lstStreamType.Clear
-    Call cmdSaveAll_Click
-    LoadGrhData
-    Call CargarParticulasBinary
+    Dim newName       As String
+    Dim selectedIndex As Integer
 
+    If lstStreamType.ListIndex < 0 Then
+        Call MsgBox("Selecciona la particula que queres renombrar.", vbExclamation)
+        Exit Sub
+    End If
+
+    newName = InputBox("Por favor ingrese el nuevo nombre", "Cambiar Nombre")
+    If LenB(newName) = 0 Then Exit Sub
+
+    selectedIndex = lstStreamType.ListIndex + 1
+    StreamData(selectedIndex).Name = newName
+    lstStreamType.List(selectedIndex - 1) = selectedIndex & " - " & newName
+    DataChanged = True
+    Exit Sub
+
+Command3_Click_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.Command3_Click")
 End Sub
 
-
-
 Private Sub Command5_Click()
-Dim Name As String
-Dim NewStreamNumber As Integer
+    On Error GoTo Command5_Click_Err
 
+    Dim newName         As String
+    Dim sourceIndex     As Integer
+    Dim newStreamNumber As Integer
 
-'Get name for new stream
-Name = InputBox("Please enter a Stream Name", "New Stream")
-If Name = "" Then Exit Sub
+    If lstStreamType.ListIndex < 0 Then
+        Call MsgBox("Selecciona la particula que queres copiar.", vbExclamation)
+        Exit Sub
+    End If
 
-'Set new stream #
-NewStreamNumber = lstStreamType.ListCount + 1
+    If TotalStreams >= MAX_STREAMS Then
+        Call MsgBox("Se alcanzo el maximo de " & MAX_STREAMS & " particulas.", vbExclamation)
+        Exit Sub
+    End If
 
-'Add stream to combo box
-lstStreamType.AddItem NewStreamNumber & " - " & Name
+    newName = InputBox("Nombre de la nueva particula", "Copiar como nueva")
+    If LenB(newName) = 0 Then Exit Sub
 
-'Add 1 to TotalStreams
-TotalStreams = TotalStreams + 1
+    sourceIndex = lstStreamType.ListIndex + 1
+    newStreamNumber = TotalStreams + 1
 
+    StreamData(newStreamNumber) = StreamData(sourceIndex)
+    StreamData(newStreamNumber).Name = newName
+    TotalStreams = newStreamNumber
 
-'ReDim StreamData(1 To NewStreamNumber) As Stream
+    Call lstStreamType.AddItem(newStreamNumber & " - " & newName)
+    lstStreamType.ListIndex = newStreamNumber - 1
+    DataChanged = True
+    Exit Sub
 
-'Add stream data to StreamData array
-StreamData(NewStreamNumber) = StreamData(lstStreamType.ListIndex + 1)
-
-    Me.lstStreamType.Clear
-    Call cmdSaveAll_Click
-    LoadGrhData
-    Call CargarParticulasBinary
-
+Command5_Click_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.Command5_Click")
 End Sub
 
 Private Sub Command6_Click()
@@ -1806,7 +1817,7 @@ lstColorSets.AddItem "Bottom Left"
     frameSpinSettings.Visible = False
     frameMovement.Visible = False
     frameGravity.Visible = False
-CurStreamFile = DirInits & "Particles.ini"
+CurStreamFile = DirInits & PARTICLES_FILE_NAME
 engine.Fill_Grh_List lstGrhs
 frmMain.TxtUserX.Text = 340
 frmMain.txtUserY.Text = 220
@@ -2009,225 +2020,116 @@ Rem engine.Engine_Stats_Show_Toggle
 End Sub
 
 Private Sub cmdNewStream_Click()
-Dim Name As String
-Dim NewStreamNumber As Integer
+    On Error GoTo cmdNewStream_Click_Err
 
+    Dim newName         As String
+    Dim newStreamNumber As Integer
+    Dim colorSetIndex   As Long
 
-'Get name for new stream
-Name = InputBox("Please enter a Stream Name", "New Stream")
-If Name = "" Then Exit Sub
+    If TotalStreams >= MAX_STREAMS Then
+        Call MsgBox("Se alcanzo el maximo de " & MAX_STREAMS & " particulas.", vbExclamation)
+        Exit Sub
+    End If
 
-'Set new stream #
-NewStreamNumber = lstStreamType.ListCount + 1
+    newName = InputBox("Nombre de la nueva particula", "Nueva particula")
+    If LenB(newName) = 0 Then Exit Sub
 
-'Add stream to combo box
-lstStreamType.AddItem NewStreamNumber & " - " & Name
+    newStreamNumber = TotalStreams + 1
 
-'Add 1 to TotalStreams
-TotalStreams = TotalStreams + 1
+    With StreamData(newStreamNumber)
+        .Name = newName
+        .NumOfParticles = 20
+        .x1 = 0
+        .y1 = 0
+        .x2 = 0
+        .y2 = 0
+        .angle = 0
+        .vecx1 = -20
+        .vecx2 = 20
+        .vecy1 = -20
+        .vecy2 = 20
+        .life1 = 10
+        .life2 = 50
+        .friction = 8
+        .spin_speedL = 0.1
+        .spin_speedH = 0.1
+        .grav_strength = 2
+        .bounce_strength = -5
+        .life_counter = -1
+        .NumGrhs = 0
+        .AlphaBlend = 1
+        .gravity = 0
 
-'ReDim StreamData(1 To NewStreamNumber) As Stream
+        'Arranca en blanco para que el grafico se vea con sus colores originales
+        For colorSetIndex = FIRST_COLOR_SET_INDEX To LAST_COLOR_SET_INDEX
+            .colortint(colorSetIndex).r = COLOR_CHANNEL_MAX
+            .colortint(colorSetIndex).g = COLOR_CHANNEL_MAX
+            .colortint(colorSetIndex).b = COLOR_CHANNEL_MAX
+        Next colorSetIndex
+    End With
 
-'Add stream data to StreamData array
-StreamData(NewStreamNumber).Name = Name
+    TotalStreams = newStreamNumber
+    Call lstStreamType.AddItem(newStreamNumber & " - " & newName)
+    lstStreamType.ListIndex = newStreamNumber - 1
+    DataChanged = True
+    Exit Sub
 
-StreamData(NewStreamNumber).NumOfParticles = 20
-StreamData(NewStreamNumber).x1 = 0
-StreamData(NewStreamNumber).y1 = 0
-StreamData(NewStreamNumber).x2 = 0
-StreamData(NewStreamNumber).y2 = 0
-StreamData(NewStreamNumber).angle = 0
-StreamData(NewStreamNumber).vecx1 = -20
-StreamData(NewStreamNumber).vecx2 = 20
-StreamData(NewStreamNumber).vecy1 = -20
-StreamData(NewStreamNumber).vecy2 = 20
-StreamData(NewStreamNumber).life1 = 10
-StreamData(NewStreamNumber).life2 = 50
-StreamData(NewStreamNumber).friction = 8
-StreamData(NewStreamNumber).spin_speedL = 0.1
-StreamData(NewStreamNumber).spin_speedH = 0.1
-StreamData(NewStreamNumber).grav_strength = 2
-StreamData(NewStreamNumber).bounce_strength = -5
-StreamData(NewStreamNumber).life_counter = -1
-StreamData(NewStreamNumber).NumGrhs = 0
-
-StreamData(NewStreamNumber).AlphaBlend = 1
-StreamData(NewStreamNumber).gravity = 0
-
-
-        
-
-
-'Select the new stream type in the combo box
-Rem lstStreamType.ListIndex = NewStreamNumber - 1
-
+cmdNewStream_Click_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.cmdNewStream_Click")
 End Sub
 
 Private Sub cmdSaveAll_Click()
+    On Error GoTo cmdSaveAll_Click_Err
 
+    Call GuardarParticulasBinaria
+    Exit Sub
 
-Call GuardarParticulasBinaria
-
-Exit Sub
-
-Dim loopc As Long
-Dim StreamFile As String
-Dim Bypass As Boolean
-Dim retval
-
-If General_File_Exists(CurStreamFile, vbNormal) = True Then
-    retval = MsgBox("The file " & CurStreamFile & " already exists!" & vbCrLf & "Would you like to overwrite it?", vbYesNoCancel Or vbQuestion)
-    If retval = vbNo Then
-        Bypass = False
-    ElseIf retval = vbCancel Then
-        Exit Sub
-    ElseIf retval = vbYes Then
-        StreamFile = CurStreamFile
-        Bypass = True
-    End If
-End If
-
-If Bypass = False Then
-    With ComDlg
-        .Filter = "*.ini (Stream Data Files)|*.ini"
-        .ShowSave
-        StreamFile = .FileName
-    End With
-    
-    If General_File_Exists(StreamFile, vbNormal) = True Then
-        retval = MsgBox("The file " & StreamFile & " already exists!" & vbCrLf & "Would you like to overwrite it?", vbYesNo Or vbQuestion)
-        If retval = vbNo Then
-            Exit Sub
-        End If
-    End If
-End If
-
-Dim GrhListing As String
-Dim i As Long
-
-'Check for existing data file and kill it
-If General_File_Exists(StreamFile, vbNormal) Then Kill StreamFile
-
-Dim n
-Dim Datos$
-
-n = FreeFile
-Open StreamFile For Binary Access Write As n
-Put n, , "[INIT]" & vbCrLf & "Total=" & Val(TotalStreams) & vbCrLf & vbCrLf
-
-
-Put n, , "[Graphics]" & vbCrLf
-
-
-'Write particle data to Particles.ini
-'General_Var_Write StreamFile, "INIT", "Total", Val(TotalStreams)
-
-For loopc = 1 To TotalStreams
-    Put n, , "[" & Val(loopc) & "]" & vbCrLf
-    
-    Put n, , "Name=" & StreamData(loopc).Name & vbCrLf
-    Put n, , "NumOfParticles=" & Val(StreamData(loopc).NumOfParticles) & vbCrLf
-    Put n, , "X1=" & Val(StreamData(loopc).x1) & vbCrLf
-    Put n, , "Y1=" & Val(StreamData(loopc).y1) & vbCrLf
-    Put n, , "X2=" & Val(StreamData(loopc).x2) & vbCrLf
-    Put n, , "Y2=" & Val(StreamData(loopc).y2) & vbCrLf
-    Put n, , "Angle=" & Val(StreamData(loopc).angle) & vbCrLf
-    Put n, , "VecX1=" & Val(StreamData(loopc).vecx1) & vbCrLf
-    Put n, , "Vecy1=" & Val(StreamData(loopc).vecy1) & vbCrLf
-    Put n, , "VecX2=" & Val(StreamData(loopc).vecx2) & vbCrLf
-    Put n, , "Vecy2=" & Val(StreamData(loopc).vecy2) & vbCrLf
-    Put n, , "Life1=" & Val(StreamData(loopc).life1) & vbCrLf
-    Put n, , "Life2=" & Val(StreamData(loopc).life2) & vbCrLf
-    Put n, , "Friction=" & Val(StreamData(loopc).friction) & vbCrLf
-    Put n, , "Spin=" & Val(StreamData(loopc).spin) & vbCrLf
-    Put n, , "Spin_SpeedL=" & Val(StreamData(loopc).spin_speedL) & vbCrLf
-    Put n, , "Spin_SpeedH=" & Val(StreamData(loopc).spin_speedH) & vbCrLf
-    Put n, , "Grav_Strength=" & Val(StreamData(loopc).grav_strength) & vbCrLf
-    Put n, , "Bounce_Strength=" & Val(StreamData(loopc).bounce_strength) & vbCrLf
-    Put n, , "AlphaBlend=" & Val(StreamData(loopc).AlphaBlend) & vbCrLf
-    Put n, , "Gravity=" & Val(StreamData(loopc).gravity) & vbCrLf
-    Put n, , "XMove=" & Val(StreamData(loopc).XMove) & vbCrLf
-    Put n, , "YMove=" & Val(StreamData(loopc).YMove) & vbCrLf
-    Put n, , "move_x1=" & Val(StreamData(loopc).move_x1) & vbCrLf
-    Put n, , "move_x2=" & Val(StreamData(loopc).move_x2) & vbCrLf
-    Put n, , "move_y1=" & Val(StreamData(loopc).move_y1) & vbCrLf
-    Put n, , "move_y2=" & Val(StreamData(loopc).move_y2) & vbCrLf
-    Put n, , "life_counter=" & Val(StreamData(loopc).life_counter) & vbCrLf
-    Put n, , "Speed=" & str(StreamData(loopc).speed) & vbCrLf
-    Put n, , "resize=" & CInt(StreamData(loopc).grh_resize) & vbCrLf
-    Put n, , "rx=" & StreamData(loopc).grh_resizex & vbCrLf
-    Put n, , "ry=" & StreamData(loopc).grh_resizey & vbCrLf
-    Put n, , "NumGrhs=" & Val(StreamData(loopc).NumGrhs) & vbCrLf
-    
-    GrhListing = vbNullString
-    For i = 1 To StreamData(loopc).NumGrhs
-        GrhListing = GrhListing & StreamData(loopc).grh_list(i) & ","
-    Next i
-
-    Put n, , "Grh_List=" & GrhListing & vbCrLf
-    Put n, , "ColorSet1=" & StreamData(loopc).colortint(0).r & "," & StreamData(loopc).colortint(0).g & "," & StreamData(loopc).colortint(0).b & vbCrLf
-    Put n, , "ColorSet2=" & StreamData(loopc).colortint(1).r & "," & StreamData(loopc).colortint(1).g & "," & StreamData(loopc).colortint(1).b & vbCrLf
-    Put n, , "ColorSet3=" & StreamData(loopc).colortint(2).r & "," & StreamData(loopc).colortint(2).g & "," & StreamData(loopc).colortint(2).b & vbCrLf
-    Put n, , "ColorSet4=" & StreamData(loopc).colortint(3).r & "," & StreamData(loopc).colortint(3).g & "," & StreamData(loopc).colortint(3).b & vbCrLf
-    
-Next loopc
-
-Close #n
-
-
-Call GuardarParticulasBinaria
-
-'Report the results
-If TotalStreams > 1 Then
-    MsgBox TotalStreams & " particle stream types saved to: " & vbCrLf & StreamFile, vbInformation
-Else
-    MsgBox TotalStreams & " particle stream type saved to: " & vbCrLf & StreamFile, vbInformation
-End If
-
-'Set DataChanged variable to false
-DataChanged = False
-CurStreamFile = StreamFile
-
+cmdSaveAll_Click_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.cmdSaveAll_Click")
 End Sub
 
 Sub GuardarParticulasBinaria()
-Dim loopc As Long
-Dim StreamFile As String
-Dim Bypass As Boolean
-Dim retval
+    On Error GoTo GuardarParticulasBinaria_Err
 
-Dim GrhListing As String
-Dim i As Long
+    Dim streamIndex As Long
+    Dim fileHandle  As Integer
+    Dim streamFile  As String
+    Dim tempFile    As String
+    Dim backupFile  As String
 
-StreamFile = App.Path & "\..\recursos\INIT\Particles.ind"
+    streamFile = DirInits & PARTICLES_FILE_NAME
+    tempFile = streamFile & TEMP_FILE_EXTENSION
+    backupFile = streamFile & BACKUP_FILE_EXTENSION
 
-'Check for existing data file and kill it
-If General_File_Exists(StreamFile, vbNormal) Then Kill StreamFile
+    'Se escribe todo en un temporal: el original no se toca hasta terminar bien
+    If General_File_Exists(tempFile, vbNormal) Then Kill tempFile
 
-Dim n
-Dim Datos$
+    fileHandle = FreeFile()
+    Open tempFile For Binary Access Write As #fileHandle
+    Put #fileHandle, , TotalStreams
+    For streamIndex = 1 To TotalStreams
+        Put #fileHandle, , StreamData(streamIndex)
+    Next streamIndex
+    Close #fileHandle
+    fileHandle = 0
 
-n = FreeFile
-Open StreamFile For Binary Access Write As #n
-Put #n, , TotalStreams
+    'El original pasa a ser el .bak y el temporal toma su lugar
+    If General_File_Exists(streamFile, vbNormal) Then
+        If General_File_Exists(backupFile, vbNormal) Then Kill backupFile
+        Name streamFile As backupFile
+    End If
+    Name tempFile As streamFile
 
+    DataChanged = False
+    CurStreamFile = streamFile
 
-For loopc = 1 To TotalStreams
-    Put #n, , StreamData(loopc)
-Next loopc
+    Call MsgBox(TotalStreams & " particulas guardadas en:" & vbCrLf & streamFile & vbCrLf & vbCrLf & _
+                "Copia del archivo anterior: " & PARTICLES_FILE_NAME & BACKUP_FILE_EXTENSION, vbInformation)
+    Exit Sub
 
-Close #n
-
-'Report the results
-If TotalStreams > 1 Then
-    MsgBox TotalStreams & " particle stream types saved to: " & vbCrLf & StreamFile, vbInformation
-Else
-    MsgBox TotalStreams & " particle stream type saved to: " & vbCrLf & StreamFile, vbInformation
-End If
-
-'Set DataChanged variable to false
-DataChanged = False
-CurStreamFile = StreamFile
+GuardarParticulasBinaria_Err:
+    If fileHandle <> 0 Then Close #fileHandle
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.GuardarParticulasBinaria")
 End Sub
 
 Private Sub chkNeverDies_Click()
@@ -2782,10 +2684,39 @@ Private Sub Form_MouseUp(Button As Integer, Shift As Integer, x As Single, y As 
 End Sub
 
 Private Sub Form_QueryUnload(Cancel As Integer, UnloadMode As Integer)
+    On Error GoTo Form_QueryUnload_Err
+
+    Dim userAnswer As VbMsgBoxResult
+
+    If DataChanged Then
+        userAnswer = MsgBox("Hay cambios sin guardar. ¿Guardar antes de salir?", vbYesNoCancel Or vbQuestion)
+
+        If userAnswer = vbCancel Then
+            Cancel = 1
+            Exit Sub
+        End If
+
+        If userAnswer = vbYes Then
+            Call GuardarParticulasBinaria
+            'Si el guardado fallo, no se cierra para no perder los cambios
+            If DataChanged Then
+                Cancel = 1
+                Exit Sub
+            End If
+        Else
+            'Eligio no guardar: evita que se vuelva a preguntar en el segundo cierre
+            DataChanged = False
+        End If
+    End If
+
     If prgRun = True Then
         prgRun = False
         Cancel = 1
     End If
+    Exit Sub
+
+Form_QueryUnload_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "frmMain.Form_QueryUnload")
 End Sub
 
 
