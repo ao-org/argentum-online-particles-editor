@@ -67,7 +67,7 @@ Private timerTicksPerFrame As Double
 
 Public engineBaseSpeed As Single
 Private lFrameTimer As Long
-Private lFrameLimiter As Long
+Private frameStartTime As Double
 Private ScrollPixelsPerFrameX As Byte
 Private ScrollPixelsPerFrameY As Byte
 
@@ -421,6 +421,23 @@ Private Function GetElapsedTime() As Single
     Call QueryPerformanceCounter(end_time)
 End Function
 
+Private Function GetPerformanceTimeMs() As Double
+    On Error GoTo GetPerformanceTimeMs_Err
+
+    Static timerFrequency As Currency
+    Dim currentCounter    As Currency
+
+    If timerFrequency = 0 Then Call QueryPerformanceFrequency(timerFrequency)
+    Call QueryPerformanceCounter(currentCounter)
+
+    GetPerformanceTimeMs = CDbl(currentCounter) / CDbl(timerFrequency) * MILLISECONDS_PER_SECOND
+    Exit Function
+
+GetPerformanceTimeMs_Err:
+    'Respaldo con el reloj comun, para que la espera del frame nunca quede trabada
+    GetPerformanceTimeMs = GetTickCount
+End Function
+
 
 
 Public Sub Text_Render(ByVal font As D3DXFont, ByVal Text As String, ByVal Top As Long, ByVal Left As Long, _
@@ -638,11 +655,21 @@ Private Function CreateTLVertex(x As Single, y As Single, Z As Single, rhw As Si
 End Function
 
 Public Sub Engine_ActFPS()
-    If GetTickCount - lFrameTimer > 1000 Then
-        FPS = FramesPerSecCounter
-        FramesPerSecCounter = 0
-        lFrameTimer = GetTickCount
-    End If
+    On Error GoTo Engine_ActFPS_Err
+
+    Dim elapsedMs As Long
+
+    elapsedMs = GetTickCount - lFrameTimer
+    If elapsedMs < MILLISECONDS_PER_SECOND Then Exit Sub
+
+    'FPS reales: frames dibujados divididos por el tiempo transcurrido, sin importar cada cuanto se llame
+    FPS = CInt(FramesPerSecCounter * MILLISECONDS_PER_SECOND / elapsedMs)
+    FramesPerSecCounter = 0
+    lFrameTimer = GetTickCount
+    Exit Sub
+
+Engine_ActFPS_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "clsDX8Engine.Engine_ActFPS")
 End Sub
 
 Function InMapBounds(ByVal x As Integer, ByVal y As Integer) As Boolean
@@ -758,7 +785,6 @@ D3DDevice.BeginScene
 D3DDevice.EndScene
 D3DDevice.Present ByVal 0, ByVal 0, 0, ByVal 0
 
-lFrameLimiter = GetTickCount
 frmMain.Label35 = FPS
 
 FramesPerSecCounter = FramesPerSecCounter + 1
@@ -1158,61 +1184,80 @@ Public Sub Engine_MoveScreen()
 
 End Sub
 
-
-
 Public Sub Start()
+    On Error GoTo Start_Err
+
+    Dim quadColor As Long
+
+    'Luz base segun la hora del dia
     day_r_old = luz_dia(Hour(Time)).r
     day_g_old = luz_dia(Hour(Time)).g
     day_b_old = luz_dia(Hour(Time)).b
-    base_light = ARGB(day_r_old, day_g_old, day_b_old, 255)
-    
-DoEvents
-vertList(0).x = 0: vertList(0).y = 0
-vertList(1).x = 800: vertList(1).y = 0
-vertList(2).x = 0: vertList(2).y = 600
-vertList(3).x = 800: vertList(3).y = 600
-vertList(0).rhw = 1
-vertList(1).rhw = 1
-vertList(2).rhw = 1
-vertList(3).rhw = 1
-vertList(0).color = D3DColorXRGB(255, 255, 255)
-vertList(1).color = D3DColorXRGB(255, 255, 255)
-vertList(2).color = D3DColorXRGB(255, 255, 255)
-vertList(3).color = D3DColorXRGB(255, 255, 255)
-vertList(0).tu = 0
-vertList(0).tv = 0
-vertList(1).tu = 1
-vertList(1).tv = 0
-vertList(2).tu = 0
-vertList(2).tv = 1
-vertList(3).tu = 1
-vertList(3).tv = 1
+    base_light = ARGB(day_r_old, day_g_old, day_b_old, PARTICLE_ALPHA_OPAQUE)
 
-Do While prgRun
+    DoEvents
 
-If frmMain.WindowState <> vbMinimized And frmMain.Visible = True Then
-    
-    engine.Render
+    'Rectangulo de pantalla completa: 0 arriba-izquierda, 1 arriba-derecha, 2 abajo-izquierda, 3 abajo-derecha
+    quadColor = D3DColorXRGB(COLOR_CHANNEL_MAX, COLOR_CHANNEL_MAX, COLOR_CHANNEL_MAX)
+    Call SetScreenQuadVertex(0, 0, 0, 0, 0, quadColor)
+    Call SetScreenQuadVertex(1, SCREEN_QUAD_WIDTH, 0, 1, 0, quadColor)
+    Call SetScreenQuadVertex(2, 0, SCREEN_QUAD_HEIGHT, 0, 1, quadColor)
+    Call SetScreenQuadVertex(3, SCREEN_QUAD_WIDTH, SCREEN_QUAD_HEIGHT, 1, 1, quadColor)
 
-Else
-    Sleep 10&
-End If
-DoEvents
-    Rem Limitar FPS
-'0    'While (GetTickCount - lFrameLimiter) < FramesPerSecCounter
-'0        Sleep 1
-'    Wend
-    'While GetTickCount - lFrameLimiter < 55
-    '   Sleep 5
-    'Wend
-Loop
-engine.Engine_Deinit
-Call CloseClient
+    'Resolucion de 1 ms para que Sleep(1) sea preciso mientras corre el bucle
+    Call timeBeginPeriod(TIMER_RESOLUTION_MS)
+
+    Do While prgRun
+        frameStartTime = GetPerformanceTimeMs()
+
+        If frmMain.WindowState <> vbMinimized And frmMain.Visible Then
+            Call engine.Render
+        Else
+            'Minimizado u oculto: no se dibuja y se libera el procesador
+            Call Sleep(MINIMIZED_SLEEP_MS)
+        End If
+
+        DoEvents
+
+        'Limita la vista previa a 60 FPS. Las particulas avanzan segun el tiempo transcurrido
+        '(timerTicksPerFrame), asi que su velocidad no cambia.
+        'Duerme mientras falte bastante y espera activamente los ultimos milisegundos para no pasarse.
+        Do While (GetPerformanceTimeMs() - frameStartTime) < PREVIEW_FRAME_TIME_MS
+            If (PREVIEW_FRAME_TIME_MS - (GetPerformanceTimeMs() - frameStartTime)) > FRAME_SLEEP_MARGIN_MS Then
+                Call Sleep(1)
+            End If
+        Loop
+    Loop
+
+    Call timeEndPeriod(TIMER_RESOLUTION_MS)
+    Call engine.Engine_Deinit
+    Call CloseClient
+    Exit Sub
+
+Start_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "clsDX8Engine.Start")
+    'Ante un error en el bucle principal se cierra de forma ordenada para no dejar el programa colgado
+    Call timeEndPeriod(TIMER_RESOLUTION_MS)
+    Call engine.Engine_Deinit
+    Call CloseClient
 End Sub
 
 
+Private Sub SetScreenQuadVertex(ByVal vertexIndex As Long, ByVal screenX As Single, ByVal screenY As Single, _
+                                ByVal textureU As Single, ByVal textureV As Single, ByVal vertexColor As Long)
+    On Error GoTo SetScreenQuadVertex_Err
 
+    vertList(vertexIndex).X = screenX
+    vertList(vertexIndex).Y = screenY
+    vertList(vertexIndex).rhw = 1
+    vertList(vertexIndex).color = vertexColor
+    vertList(vertexIndex).tu = textureU
+    vertList(vertexIndex).tv = textureV
+    Exit Sub
 
+SetScreenQuadVertex_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "clsDX8Engine.SetScreenQuadVertex")
+End Sub
 
 Private Function Engine_FToDW(F As Single) As Long
 ' single > long

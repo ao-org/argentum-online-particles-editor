@@ -44,6 +44,16 @@ Public Const FADE_BLOCK_VERSION          As Integer = 1
 Public Const MIN_FADE_PERCENT            As Double = 0
 Public Const MAX_FADE_PERCENT            As Double = 100
 
+Public Const MILLISECONDS_PER_SECOND     As Double = 1000
+Public Const PREVIEW_TARGET_FPS          As Double = 60
+Public Const PREVIEW_FRAME_TIME_MS       As Double = MILLISECONDS_PER_SECOND / PREVIEW_TARGET_FPS
+Public Const FRAME_SLEEP_MARGIN_MS       As Double = 2
+Public Const TIMER_RESOLUTION_MS         As Long = 1
+
+Public Const MINIMIZED_SLEEP_MS          As Long = 10
+Public Const SCREEN_QUAD_WIDTH           As Single = 800
+Public Const SCREEN_QUAD_HEIGHT          As Single = 600
+
 Public TotalStreams As Integer
 Public StreamData(1 To MAX_STREAMS) As Stream
 Public StreamFade(1 To MAX_STREAMS) As StreamFadeData
@@ -146,6 +156,8 @@ Public Declare Function GetKeyState Lib "user32" (ByVal nVirtKey As Long) As Int
 Public Declare Function GetAsyncKeyState Lib "user32" (ByVal nVirtKey As Long) As Integer
 
 Public Declare Sub Sleep Lib "kernel32" (ByVal dwMilliseconds As Long)
+Public Declare Function timeBeginPeriod Lib "winmm.dll" (ByVal uPeriod As Long) As Long
+Public Declare Function timeEndPeriod Lib "winmm.dll" (ByVal uPeriod As Long) As Long
 
 'Para ejecutar el Internet Explorer para el manual
 Public Declare Function ShellExecute Lib "shell32.dll" Alias "ShellExecuteA" (ByVal hWnd As Long, ByVal lpOperation As String, ByVal lpFile As String, ByVal lpParameters As String, ByVal lpDirectory As String, ByVal nShowCmd As Long) As Long
