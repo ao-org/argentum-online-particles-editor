@@ -11,4 +11,5 @@
 # Logs que genera el editor (errores.log, custom.log)
 *.log
 
+# Ejecutable compilado (cada uno lo genera)
 Particulas.exe

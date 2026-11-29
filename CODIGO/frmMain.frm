@@ -1865,7 +1865,7 @@ DataChanged = True
 StreamData(frmMain.lstStreamType.ListIndex + 1).colortint(lstColorSets.ListIndex).b = BScroll.value
 txtB.Text = BScroll.value
 
-picColor.BackColor = RGB(RScroll.value, GScroll.value, BScroll.value)
+picColor.BackColor = RGB(BScroll.value, GScroll.value, RScroll.value)
 
 End Sub
 Private Sub lstStreamType_Click()
@@ -2167,7 +2167,7 @@ DataChanged = True
 StreamData(frmMain.lstStreamType.ListIndex + 1).colortint(lstColorSets.ListIndex).g = GScroll.value
 txtG.Text = GScroll.value
 
-picColor.BackColor = RGB(RScroll.value, GScroll.value, BScroll.value)
+picColor.BackColor = RGB(BScroll.value, GScroll.value, RScroll.value)
 
 End Sub
 
@@ -2217,7 +2217,7 @@ DataChanged = True
 StreamData(frmMain.lstStreamType.ListIndex + 1).colortint(lstColorSets.ListIndex).r = RScroll.value
 txtR.Text = RScroll.value
 
-picColor.BackColor = RGB(RScroll.value, GScroll.value, BScroll.value)
+picColor.BackColor = RGB(BScroll.value, GScroll.value, RScroll.value)
 
 End Sub
 
