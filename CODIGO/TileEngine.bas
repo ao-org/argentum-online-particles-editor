@@ -404,11 +404,6 @@ Static Piture As RECT
     
 End Sub
 
-    
-
-
-
-
 Private Function GetElapsedTime() As Single
 '**************************************************************
 'Author: Aaron Perkins

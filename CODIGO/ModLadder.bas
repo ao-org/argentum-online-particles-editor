@@ -121,33 +121,46 @@ ErrorHandler:
 End Function
 
 Public Function General_Char_Particle_Create(ByVal ParticulaInd As Long, ByVal char_index As Integer, Optional ByVal particle_life As Long = 0) As Long
+    On Error GoTo General_Char_Particle_Create_Err
 
-Dim Rgb_List(0 To 3) As Long
-Rgb_List(0) = RGB(StreamData(ParticulaInd).colortint(0).r, StreamData(ParticulaInd).colortint(0).g, StreamData(ParticulaInd).colortint(0).b)
-Rgb_List(1) = RGB(StreamData(ParticulaInd).colortint(1).r, StreamData(ParticulaInd).colortint(1).g, StreamData(ParticulaInd).colortint(1).b)
-Rgb_List(2) = RGB(StreamData(ParticulaInd).colortint(2).r, StreamData(ParticulaInd).colortint(2).g, StreamData(ParticulaInd).colortint(2).b)
-Rgb_List(3) = RGB(StreamData(ParticulaInd).colortint(3).r, StreamData(ParticulaInd).colortint(3).g, StreamData(ParticulaInd).colortint(3).b)
+    Dim Rgb_List(0 To 3) As Long
 
+    Rgb_List(0) = BuildParticleColor(StreamData(ParticulaInd).colortint(0))
+    Rgb_List(1) = BuildParticleColor(StreamData(ParticulaInd).colortint(1))
+    Rgb_List(2) = BuildParticleColor(StreamData(ParticulaInd).colortint(2))
+    Rgb_List(3) = BuildParticleColor(StreamData(ParticulaInd).colortint(3))
+    Exit Function
 
+General_Char_Particle_Create_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "ModLadder.General_Char_Particle_Create")
 End Function
 
 Public Function General_Particle_Create(ByVal ParticulaInd As Long, ByVal x As Integer, ByVal y As Integer, Optional ByVal particle_life As Long = 0) As Long
+    On Error GoTo General_Particle_Create_Err
 
-Dim Rgb_List(0 To 3) As Long
-Rgb_List(0) = RGB(StreamData(ParticulaInd).colortint(0).r, StreamData(ParticulaInd).colortint(0).g, StreamData(ParticulaInd).colortint(0).b)
-Rgb_List(1) = RGB(StreamData(ParticulaInd).colortint(1).r, StreamData(ParticulaInd).colortint(1).g, StreamData(ParticulaInd).colortint(1).b)
-Rgb_List(2) = RGB(StreamData(ParticulaInd).colortint(2).r, StreamData(ParticulaInd).colortint(2).g, StreamData(ParticulaInd).colortint(2).b)
-Rgb_List(3) = RGB(StreamData(ParticulaInd).colortint(3).r, StreamData(ParticulaInd).colortint(3).g, StreamData(ParticulaInd).colortint(3).b)
+    Dim Rgb_List(0 To 3) As Long
 
-General_Particle_Create = engine.Particle_Group_Create(x, y, StreamData(ParticulaInd).grh_list, Rgb_List(), StreamData(ParticulaInd).NumOfParticles, ParticulaInd, _
-    StreamData(ParticulaInd).AlphaBlend, IIf(particle_life = 0, StreamData(ParticulaInd).life_counter, particle_life), StreamData(ParticulaInd).speed, , StreamData(ParticulaInd).x1, StreamData(ParticulaInd).y1, StreamData(ParticulaInd).angle, _
-    StreamData(ParticulaInd).vecx1, StreamData(ParticulaInd).vecx2, StreamData(ParticulaInd).vecy1, StreamData(ParticulaInd).vecy2, _
-    StreamData(ParticulaInd).life1, StreamData(ParticulaInd).life2, StreamData(ParticulaInd).friction, StreamData(ParticulaInd).spin_speedL, _
-    StreamData(ParticulaInd).gravity, StreamData(ParticulaInd).grav_strength, StreamData(ParticulaInd).bounce_strength, StreamData(ParticulaInd).x2, _
-    StreamData(ParticulaInd).y2, StreamData(ParticulaInd).XMove, StreamData(ParticulaInd).move_x1, StreamData(ParticulaInd).move_x2, StreamData(ParticulaInd).move_y1, _
-    StreamData(ParticulaInd).move_y2, StreamData(ParticulaInd).YMove, StreamData(ParticulaInd).spin_speedH, StreamData(ParticulaInd).spin, StreamData(ParticulaInd).grh_resize, StreamData(ParticulaInd).grh_resizex, StreamData(ParticulaInd).grh_resizey)
+    Rgb_List(0) = BuildParticleColor(StreamData(ParticulaInd).colortint(0))
+    Rgb_List(1) = BuildParticleColor(StreamData(ParticulaInd).colortint(1))
+    Rgb_List(2) = BuildParticleColor(StreamData(ParticulaInd).colortint(2))
+    Rgb_List(3) = BuildParticleColor(StreamData(ParticulaInd).colortint(3))
 
+    General_Particle_Create = engine.Particle_Group_Create(x, y, StreamData(ParticulaInd).grh_list, Rgb_List(), StreamData(ParticulaInd).NumOfParticles, ParticulaInd, _
+        StreamData(ParticulaInd).AlphaBlend, IIf(particle_life = 0, StreamData(ParticulaInd).life_counter, particle_life), StreamData(ParticulaInd).speed, , StreamData(ParticulaInd).x1, StreamData(ParticulaInd).y1, StreamData(ParticulaInd).angle, _
+        StreamData(ParticulaInd).vecx1, StreamData(ParticulaInd).vecx2, StreamData(ParticulaInd).vecy1, StreamData(ParticulaInd).vecy2, _
+        StreamData(ParticulaInd).life1, StreamData(ParticulaInd).life2, StreamData(ParticulaInd).friction, StreamData(ParticulaInd).spin_speedL, _
+        StreamData(ParticulaInd).gravity, StreamData(ParticulaInd).grav_strength, StreamData(ParticulaInd).bounce_strength, StreamData(ParticulaInd).x2, _
+        StreamData(ParticulaInd).y2, StreamData(ParticulaInd).XMove, StreamData(ParticulaInd).move_x1, StreamData(ParticulaInd).move_x2, StreamData(ParticulaInd).move_y1, _
+        StreamData(ParticulaInd).move_y2, StreamData(ParticulaInd).YMove, StreamData(ParticulaInd).spin_speedH, StreamData(ParticulaInd).spin, StreamData(ParticulaInd).grh_resize, StreamData(ParticulaInd).grh_resizex, StreamData(ParticulaInd).grh_resizey)
+    If General_Particle_Create <> 0 Then
+        Call engine.Particle_Group_Set_Fade(General_Particle_Create, StreamFade(ParticulaInd).fade_in, StreamFade(ParticulaInd).fade_out)
+    End If
+    Exit Function
+
+General_Particle_Create_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "ModLadder.General_Particle_Create")
 End Function
+
 Public Sub General_Var_Write(ByVal file As String, ByVal Main As String, ByVal var As String, ByVal value As String)
 '*****************************************************************
 'Author: Aaron Perkins
@@ -258,52 +271,54 @@ Public Sub CargarParticulas()
     frmMain.lstStreamType.ListIndex = 0
         
 End Sub
+
 Public Sub CargarParticulasBinary()
-'*************************************
-'Coded by OneZero (onezero_ss@hotmail.com)
-'Last Modified: 6/4/03
-'Loads the Particles.ini file to the ComboBox
-'Edited by Juan Martín Sotuyo Dodero to add speed and life
-'*************************************
-    Dim loopc As Long
-    Dim i As Long
-    Dim GrhListing As String
-    Dim TempSet As String
-    Dim ColorSet As Long
-    Dim temp As Integer
-    Dim StreamFile As String
-    StreamFile = App.Path & "\..\recursos\INIT\Particles.ind"
+    On Error GoTo CargarParticulasBinary_Err
 
+    Dim streamIndex    As Long
+    Dim fileHandle     As Integer
+    Dim streamFile     As String
+    Dim blockSignature As Long
+    Dim blockVersion   As Integer
+    Dim blockCount     As Integer
 
+    streamFile = DirInits & PARTICLES_FILE_NAME
 
-    Dim n As Integer
-    
+    fileHandle = FreeFile()
+    Open streamFile For Binary Access Read As #fileHandle
 
+    Get #fileHandle, , TotalStreams
+    For streamIndex = 1 To TotalStreams
+        Get #fileHandle, , StreamData(streamIndex)
+        Call frmMain.lstStreamType.AddItem(streamIndex & " - " & StreamData(streamIndex).Name)
+    Next streamIndex
 
+    'Archivo sin bloque de desvanecimiento (formato viejo): todas las particulas quedan con fade 0
+    Erase StreamFade
 
-    n = FreeFile()
+    If Loc(fileHandle) < LOF(fileHandle) Then
+        Get #fileHandle, , blockSignature
+        If blockSignature = FADE_BLOCK_SIGNATURE Then
+            Get #fileHandle, , blockVersion
+            If blockVersion = FADE_BLOCK_VERSION Then
+                Get #fileHandle, , blockCount
+                For streamIndex = 1 To blockCount
+                    If streamIndex > TotalStreams Then Exit For
+                    Get #fileHandle, , StreamFade(streamIndex)
+                Next streamIndex
+            End If
+        End If
+    End If
 
-    Open StreamFile For Binary Access Read As #n
-    
-    
-    'num de cabezas
-    Get #n, , TotalStreams
-        
-    
-    
-    'fill StreamData array with info from Particles.ini
-    For loopc = 1 To TotalStreams
-        Get #n, , StreamData(loopc)
+    Close #fileHandle
+    fileHandle = 0
 
-        frmMain.lstStreamType.AddItem loopc & " - " & StreamData(loopc).Name
-    Next loopc
-    
-    
-    Close #n
-    
-    'set list box index to 1st item
-    frmMain.lstStreamType.ListIndex = 0
-        
+    If TotalStreams > 0 Then frmMain.lstStreamType.ListIndex = 0
+    Exit Sub
+
+CargarParticulasBinary_Err:
+    If fileHandle <> 0 Then Close #fileHandle
+    Call ReportEditorError(Err.Number, Err.Description, "ModLadder.CargarParticulasBinary")
 End Sub
 
 Public Function General_Field_Read(ByVal field_pos As Long, ByVal Text As String, ByVal delimiter As String) As String
@@ -380,6 +395,87 @@ Public Function IsValidDecimalNumber(ByVal inputText As String, ByVal minValue A
 IsValidDecimalNumber_Err:
     'Un texto que no se puede convertir es simplemente invalido
     IsValidDecimalNumber = False
+End Function
+
+
+Public Function BuildParticleColor(ByRef colorSet As RGB) As Long
+    On Error GoTo BuildParticleColor_Err
+
+    'Mismo orden de canales que el cliente: el azul guardado se dibuja como rojo y viceversa
+    BuildParticleColor = ARGB(colorSet.b, colorSet.g, colorSet.r, PARTICLE_ALPHA_OPAQUE)
+    Exit Function
+
+BuildParticleColor_Err:
+    Call ReportEditorError(Err.Number, Err.Description, "ModLadder.BuildParticleColor")
+End Function
+
+Public Function ApplyColorAlpha(ByVal colorValue As Long, ByVal alphaValue As Byte) As Long
+    On Error GoTo ApplyColorAlpha_Err
+
+    'Reemplaza el byte alto (alfa) respetando el signo del Long
+    If alphaValue > 127 Then
+        ApplyColorAlpha = (colorValue And &HFFFFFF) Or ((CLng(alphaValue) - 128) * &H1000000) Or &H80000000
+    Else
+        ApplyColorAlpha = (colorValue And &HFFFFFF) Or (CLng(alphaValue) * &H1000000)
+    End If
+    Exit Function
+
+ApplyColorAlpha_Err:
+    'Se usa en cada frame: ante un error se devuelve el color sin cambios, sin avisos
+    ApplyColorAlpha = colorValue
+End Function
+
+
+Public Function ScaleColorBrightness(ByVal colorValue As Long, ByVal brightness As Byte) As Long
+    On Error GoTo ScaleColorBrightness_Err
+
+    Dim redValue   As Long
+    Dim greenValue As Long
+    Dim blueValue  As Long
+
+    redValue = (colorValue And &HFF0000) \ &H10000
+    greenValue = (colorValue And &HFF00&) \ &H100&
+    blueValue = colorValue And &HFF&
+
+    ScaleColorBrightness = ARGB(redValue * brightness \ PARTICLE_ALPHA_OPAQUE, _
+                                greenValue * brightness \ PARTICLE_ALPHA_OPAQUE, _
+                                blueValue * brightness \ PARTICLE_ALPHA_OPAQUE, _
+                                PARTICLE_ALPHA_OPAQUE)
+    Exit Function
+
+ScaleColorBrightness_Err:
+    'Se usa en cada frame: ante un error se devuelve el color sin cambios, sin avisos
+    ScaleColorBrightness = colorValue
+End Function
+
+Public Function CalculateFadeAlpha(ByVal lifeTotal As Long, ByVal aliveCounter As Long, ByVal fadeInPercent As Byte, ByVal fadeOutPercent As Byte) As Byte
+    On Error GoTo CalculateFadeAlpha_Err
+
+    Dim remainingPercent As Single
+    Dim elapsedPercent   As Single
+    Dim fadeFactor       As Single
+
+    CalculateFadeAlpha = PARTICLE_ALPHA_OPAQUE
+    If fadeInPercent = 0 And fadeOutPercent = 0 Then Exit Function
+    If lifeTotal <= 0 Then Exit Function
+    If aliveCounter < 0 Then aliveCounter = 0
+
+    remainingPercent = aliveCounter * MAX_FADE_PERCENT / lifeTotal
+    elapsedPercent = MAX_FADE_PERCENT - remainingPercent
+    fadeFactor = 1
+
+    If fadeInPercent > 0 And elapsedPercent < fadeInPercent Then
+        fadeFactor = elapsedPercent / fadeInPercent
+    ElseIf fadeOutPercent > 0 And remainingPercent < fadeOutPercent Then
+        fadeFactor = remainingPercent / fadeOutPercent
+    End If
+
+    CalculateFadeAlpha = CByte(fadeFactor * PARTICLE_ALPHA_OPAQUE)
+    Exit Function
+
+CalculateFadeAlpha_Err:
+    'Se usa en cada frame: ante un error la particula se dibuja opaca, sin avisos
+    CalculateFadeAlpha = PARTICLE_ALPHA_OPAQUE
 End Function
 
 Public Sub CargarIndices()

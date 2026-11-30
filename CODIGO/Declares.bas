@@ -34,8 +34,29 @@ Public Const SINGLE_MIN_VALUE      As Double = -3.402823E+38
 Public Const SINGLE_MAX_VALUE      As Double = 3.402823E+38
 Public Const COLOR_INVALID_INPUT   As Long = &HC0C0FF
 
+Public Const PARTICLE_ALPHA_OPAQUE       As Byte = 255
+Public Const SPIN_SPEED_DIVISOR          As Single = 5
+Public Const FULL_ROTATION_DEGREES       As Single = 360
+Public Const MIN_LIVE_PARTICLES_IN_GROUP As Integer = 2
+
+Public Const FADE_BLOCK_SIGNATURE        As Long = &H45444146
+Public Const FADE_BLOCK_VERSION          As Integer = 1
+Public Const MIN_FADE_PERCENT            As Double = 0
+Public Const MAX_FADE_PERCENT            As Double = 100
+
+Public Const MILLISECONDS_PER_SECOND     As Double = 1000
+Public Const PREVIEW_TARGET_FPS          As Double = 60
+Public Const PREVIEW_FRAME_TIME_MS       As Double = MILLISECONDS_PER_SECOND / PREVIEW_TARGET_FPS
+Public Const FRAME_SLEEP_MARGIN_MS       As Double = 2
+Public Const TIMER_RESOLUTION_MS         As Long = 1
+
+Public Const MINIMIZED_SLEEP_MS          As Long = 10
+Public Const SCREEN_QUAD_WIDTH           As Single = 800
+Public Const SCREEN_QUAD_HEIGHT          As Single = 600
+
 Public TotalStreams As Integer
 Public StreamData(1 To MAX_STREAMS) As Stream
+Public StreamFade(1 To MAX_STREAMS) As StreamFadeData
 
 'RGB Type
 Public Type RGB
@@ -76,7 +97,6 @@ Public Type Stream
     move_y2 As Long
     grh_list() As Long
     colortint(0 To 3) As RGB
-    
     speed As Single
     life_counter As Long
     grh_resize As Boolean
@@ -85,6 +105,11 @@ Public Type Stream
 End Type
 
 
+'Desvanecimiento de cada particula, en porcentaje de su vida. Se guarda en un bloque aparte al final de Particles.ind
+Public Type StreamFadeData
+    fade_in  As Byte
+    fade_out As Byte
+End Type
 
 ''
 'The main timer of the game.
@@ -131,6 +156,8 @@ Public Declare Function GetKeyState Lib "user32" (ByVal nVirtKey As Long) As Int
 Public Declare Function GetAsyncKeyState Lib "user32" (ByVal nVirtKey As Long) As Integer
 
 Public Declare Sub Sleep Lib "kernel32" (ByVal dwMilliseconds As Long)
+Public Declare Function timeBeginPeriod Lib "winmm.dll" (ByVal uPeriod As Long) As Long
+Public Declare Function timeEndPeriod Lib "winmm.dll" (ByVal uPeriod As Long) As Long
 
 'Para ejecutar el Internet Explorer para el manual
 Public Declare Function ShellExecute Lib "shell32.dll" Alias "ShellExecuteA" (ByVal hWnd As Long, ByVal lpOperation As String, ByVal lpFile As String, ByVal lpParameters As String, ByVal lpDirectory As String, ByVal nShowCmd As Long) As Long
