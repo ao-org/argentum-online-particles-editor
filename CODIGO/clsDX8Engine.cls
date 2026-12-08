@@ -1088,8 +1088,7 @@ Private Sub Device_Box_Textured_Render_Advance(ByVal GrhIndex As Long, ByVal des
     
     If alpha_blend Then
        'Set Rendering for alphablending
-        D3DDevice.SetRenderState D3DRS_SRCBLEND, D3DBLEND_ONE
-        D3DDevice.SetRenderState D3DRS_DESTBLEND, D3DBLEND_ONE
+        D3DDevice.SetRenderState D3DRS_SRCBLEND, D3DBLEND_SRCALPHA
     End If
     
     'Draw the triangles that make up our square Textures
