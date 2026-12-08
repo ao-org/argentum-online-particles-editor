@@ -1244,6 +1244,21 @@ Begin VB.Form frmMain
       TabIndex        =   9
       Top             =   5280
       Width           =   5610
+      Begin VB.CommandButton cmdAddGrhNumber 
+         Caption         =   "Agregar N°"
+         Height          =   375
+         Left            =   2880
+         TabIndex        =   140
+         Top             =   480
+         Width           =   855
+      End
+      Begin VB.TextBox txtGrhNumber 
+         Height          =   375
+         Left            =   2040
+         TabIndex        =   139
+         Top             =   480
+         Width           =   700
+      End
       Begin VB.PictureBox picPreview 
          Appearance      =   0  'Flat
          BackColor       =   &H00000000&
@@ -1260,11 +1275,11 @@ Begin VB.Form frmMain
       End
       Begin VB.CommandButton cmdClear 
          Caption         =   "&Limpiar"
-         Height          =   375
-         Left            =   2640
+         Height          =   255
+         Left            =   2880
          TabIndex        =   14
-         Top             =   1800
-         Width           =   975
+         Top             =   1920
+         Width           =   855
       End
       Begin VB.ListBox lstGrhs 
          Height          =   1620
@@ -1282,19 +1297,19 @@ Begin VB.Form frmMain
       End
       Begin VB.CommandButton cmdAdd 
          Caption         =   "&Agregar"
-         Height          =   375
-         Left            =   2640
+         Height          =   255
+         Left            =   2880
          TabIndex        =   11
-         Top             =   600
-         Width           =   975
+         Top             =   1200
+         Width           =   855
       End
       Begin VB.CommandButton cmdDelete 
          Caption         =   "&Quitar"
-         Height          =   375
-         Left            =   2640
+         Height          =   255
+         Left            =   2880
          TabIndex        =   10
-         Top             =   1200
-         Width           =   975
+         Top             =   1560
+         Width           =   855
       End
       Begin VB.Label Label20 
          AutoSize        =   -1  'True
@@ -1477,7 +1492,6 @@ Begin VB.Form frmMain
       _ExtentY        =   741
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1637,17 +1651,99 @@ Private Sub Check2_Click()
 ParticulasCentradas = Not ParticulasCentradas
 End Sub
 
+Private Sub AddGrhToParticle(ByVal grhIndex As Long)
+
+    On Error GoTo AddGrhToParticle_Err
+
+    Dim loopc       As Long
+    Dim streamIndex As Long
+
+    If grhIndex <= 0 Then Exit Sub
+    If lstStreamType.listIndex < 0 Then Exit Sub
+
+    streamIndex = lstStreamType.listIndex + 1
+
+    Call lstSelGrhs.AddItem(CStr(grhIndex))
+
+    StreamData(streamIndex).NumGrhs = lstSelGrhs.ListCount
+    ReDim StreamData(streamIndex).grh_list(1 To lstSelGrhs.ListCount)
+
+    For loopc = 1 To StreamData(streamIndex).NumGrhs
+        StreamData(streamIndex).grh_list(loopc) = Val(lstSelGrhs.List(loopc - 1))
+    Next loopc
+    Exit Sub
+
+AddGrhToParticle_Err:
+    Call MsgBox("Error al agregar el Grh " & grhIndex & ": " & Err.Description, vbExclamation)
+
+End Sub
+
 Private Sub cmdAdd_Click()
-Dim loopc As Long
-If lstGrhs.ListIndex >= 0 Then lstSelGrhs.AddItem lstGrhs.List(lstGrhs.ListIndex)
 
-StreamData(lstStreamType.ListIndex + 1).NumGrhs = lstSelGrhs.ListCount
+    If lstGrhs.listIndex >= 0 Then Call AddGrhToParticle(Val(lstGrhs.List(lstGrhs.listIndex)))
 
-ReDim StreamData(lstStreamType.ListIndex + 1).grh_list(1 To lstSelGrhs.ListCount)
+End Sub
 
-For loopc = 1 To StreamData(lstStreamType.ListIndex + 1).NumGrhs
-    StreamData(lstStreamType.ListIndex + 1).grh_list(loopc) = lstSelGrhs.List(loopc - 1)
-Next loopc
+Private Sub cmdAddGrhNumber_Click()
+
+    Dim grhIndex As Long
+
+    grhIndex = Val(txtGrhNumber.Text)
+
+    If grhIndex <= 0 Then
+        Call MsgBox("Escribí un número de Grh válido.", vbExclamation)
+        Exit Sub
+    End If
+
+    Call AddGrhToAvailableList(grhIndex)
+    txtGrhNumber.Text = vbNullString
+
+End Sub
+
+Private Sub AddGrhToAvailableList(ByVal grhIndex As Long)
+
+    On Error GoTo AddGrhToAvailableList_Err
+
+    Dim listIndex As Long
+
+    For listIndex = 0 To lstGrhs.ListCount - 1
+        If Val(lstGrhs.List(listIndex)) = grhIndex Then
+            lstGrhs.listIndex = listIndex
+            Exit Sub
+        End If
+    Next listIndex
+
+    Dim insertIndex As Long
+
+    insertIndex = lstGrhs.ListCount
+    For listIndex = 0 To lstGrhs.ListCount - 1
+        If Val(lstGrhs.List(listIndex)) > grhIndex Then
+            insertIndex = listIndex
+            Exit For
+        End If
+    Next listIndex
+
+    Call lstGrhs.AddItem(CStr(grhIndex), insertIndex)
+    lstGrhs.listIndex = insertIndex
+
+    Dim indexFile  As String
+    Dim totalItems As Long
+
+    indexFile = App.Path & "\indices.ini"
+    totalItems = Val(General_Var_Get(indexFile, "INIT", "CANTIDAD")) + 1
+
+    If totalItems > UBound(IndiceData) Then
+        Call MsgBox("El Grh " & grhIndex & " se agregó solo por esta sesión: indices.ini ya tiene el máximo de " & UBound(IndiceData) & " gráficos.", vbExclamation)
+        Exit Sub
+    End If
+
+    IndiceData(totalItems).IndexGrh = grhIndex
+    Call General_Var_Write(indexFile, "INDICES", CStr(totalItems), CStr(grhIndex))
+    Call General_Var_Write(indexFile, "INIT", "CANTIDAD", CStr(totalItems))
+    Exit Sub
+
+AddGrhToAvailableList_Err:
+    Call MsgBox("Error al agregar el Grh " & grhIndex & " a la lista: " & Err.Description, vbExclamation)
 
 End Sub
 

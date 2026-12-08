@@ -490,17 +490,59 @@ Public Sub CargarIndices()
     IndiceFile = App.Path & "\indices.ini"
 
     TotalIndices = Val(General_Var_Get(IndiceFile, "INIT", "CANTIDAD"))
-    
+    Dim sortedGrhs() As Long
 
-    
     'fill StreamData array with info from Particles.ini
-    For loopc = 1 To TotalIndices
-    IndiceData(loopc).IndexGrh = General_Var_Get(IndiceFile, "INDICES", Val(loopc))
-       
-        frmMain.lstGrhs.AddItem Val(IndiceData(loopc).IndexGrh)
-    Next loopc
+    If TotalIndices > 0 Then
+        ReDim sortedGrhs(1 To TotalIndices) As Long
+
+        For loopc = 1 To TotalIndices
+            IndiceData(loopc).IndexGrh = General_Var_Get(IndiceFile, "INDICES", Val(loopc))
+            sortedGrhs(loopc) = Val(IndiceData(loopc).IndexGrh)
+        Next loopc
+
+        Call SortLongArray(sortedGrhs, 1, TotalIndices)
+
+        For loopc = 1 To TotalIndices
+            Call frmMain.lstGrhs.AddItem(CStr(sortedGrhs(loopc)))
+        Next loopc
+    End If
     
     'set list box index to 1st item
     frmMain.lstStreamType.ListIndex = 0
         
+End Sub
+
+Public Sub SortLongArray(ByRef values() As Long, ByVal lowIndex As Long, ByVal highIndex As Long)
+
+    Dim leftIndex  As Long
+    Dim rightIndex As Long
+    Dim pivotValue As Long
+    Dim swapValue  As Long
+
+    If lowIndex >= highIndex Then Exit Sub
+
+    leftIndex = lowIndex
+    rightIndex = highIndex
+    pivotValue = values((lowIndex + highIndex) \ 2)
+
+    Do While leftIndex <= rightIndex
+        Do While values(leftIndex) < pivotValue
+            leftIndex = leftIndex + 1
+        Loop
+        Do While values(rightIndex) > pivotValue
+            rightIndex = rightIndex - 1
+        Loop
+        If leftIndex <= rightIndex Then
+            swapValue = values(leftIndex)
+            values(leftIndex) = values(rightIndex)
+            values(rightIndex) = swapValue
+            leftIndex = leftIndex + 1
+            rightIndex = rightIndex - 1
+        End If
+    Loop
+
+    If lowIndex < rightIndex Then Call SortLongArray(values, lowIndex, rightIndex)
+    If leftIndex < highIndex Then Call SortLongArray(values, leftIndex, highIndex)
+
 End Sub
